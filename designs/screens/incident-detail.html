@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Incident — IncidentIQ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../design-system/styles.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<div class="app-shell">
+
+  <header class="app-topbar">
+    <a class="app-topbar__brand" href="dashboard.html"><span class="app-topbar__logo">iQ</span>IncidentIQ</a>
+
+    <div class="org-switcher" id="org-switcher">
+      <button class="org-switcher__trigger" type="button">
+        <span id="current-org-name">Acme Corp</span>
+        <span class="badge badge--role" id="current-org-role">Org Admin</span>
+        <span class="org-switcher__caret">▾</span>
+      </button>
+      <div class="org-switcher__menu" id="org-switcher-menu"></div>
+    </div>
+
+    <span class="badge badge--live"><span class="badge__dot" style="color:var(--status-monitoring)"></span>Live</span>
+    <div class="app-topbar__spacer"></div>
+
+    <div class="role-switcher tooltip" data-tooltip="Demo control — preview the UI as a different role">
+      <label for="role-select">Viewing as</label>
+      <select class="select" id="role-select">
+        <option value="org_admin">Org Admin — Priya Nair</option>
+        <option value="responder">Responder — Arjun Mehta</option>
+        <option value="viewer">Viewer — Maya Chen</option>
+      </select>
+    </div>
+    <div class="app-topbar__user">
+      <span class="avatar avatar--sm">PN</span>
+      <a href="login.html" class="fs-xs text-tertiary" style="text-decoration:none;">Log out</a>
+    </div>
+  </header>
+
+  <aside class="sidebar">
+    <div class="navgroup">
+      <div class="navgroup__title">Workspace</div>
+      <a class="navlink is-active" href="dashboard.html">Incidents</a>
+      <a class="navlink" href="status-page.html" target="_blank" rel="noopener">Status page ↗</a>
+    </div>
+    <div class="navgroup" data-role="org_admin">
+      <div class="navgroup__title">Organization</div>
+      <a class="navlink" href="members.html">Members</a>
+    </div>
+  </aside>
+
+  <main class="app-main">
+    <a href="dashboard.html" class="fs-sm text-tertiary" style="text-decoration:none; display:inline-block; margin-bottom:10px;">← Back to incidents</a>
+
+    <section class="incident-header" id="incident-header"></section>
+
+    <div class="tabs" id="incident-tabs">
+      <div class="tabs__list" role="tablist">
+        <button class="tabs__btn is-active" role="tab" data-tab="overview">Overview</button>
+        <button class="tabs__btn" role="tab" data-tab="timeline">Timeline</button>
+        <button class="tabs__btn" role="tab" data-tab="tasks">Tasks</button>
+        <button class="tabs__btn" role="tab" data-tab="postmortem">Postmortem</button>
+      </div>
+
+      <div class="tabs__panel is-active" data-panel="overview" id="panel-overview"></div>
+      <div class="tabs__panel" data-panel="timeline" id="panel-timeline"></div>
+      <div class="tabs__panel" data-panel="tasks" id="panel-tasks"></div>
+      <div class="tabs__panel" data-panel="postmortem" id="panel-postmortem"></div>
+    </div>
+  </main>
+</div>
+
+<!-- Resolve confirmation -->
+<div class="modal-overlay" id="resolve-modal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal__head"><h3 class="modal__title">Resolve this incident?</h3><button class="modal__close" data-close-modal="resolve-modal">&times;</button></div>
+    <div class="modal__body">This will mark the incident Resolved and make the postmortem available. This action can't be undone from the UI.</div>
+    <div class="modal__foot">
+      <button class="btn btn--ghost" data-close-modal="resolve-modal" type="button">Cancel</button>
+      <button class="btn btn--destructive" id="confirm-resolve-btn" type="button">Resolve &amp; close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Assign commander/responder picker -->
+<div class="modal-overlay" id="assign-modal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal__head"><h3 class="modal__title" id="assign-modal-title">Assign responders</h3><button class="modal__close" data-close-modal="assign-modal">&times;</button></div>
+    <div class="modal__body">
+      <p class="fs-xs text-tertiary" style="margin-top:0;">Only org members can be assigned. Incident Commander candidates are limited to Responders and Org Admins.</p>
+      <div id="assign-list"></div>
+    </div>
+    <div class="modal__foot"><button class="btn btn--secondary" data-close-modal="assign-modal" type="button">Done</button></div>
+  </div>
+</div>
+
+<!-- Add task modal -->
+<div class="modal-overlay" id="task-modal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal__head"><h3 class="modal__title">Add task</h3><button class="modal__close" data-close-modal="task-modal">&times;</button></div>
+    <div class="modal__body">
+      <div class="field" id="f-task-title">
+        <label class="field__label">Title <span class="field__error" style="display:none;">Required</span></label>
+        <input class="input" type="text" id="task-title" placeholder="e.g. Roll back checkout-service deploy">
+      </div>
+      <div class="field" id="f-task-assignee">
+        <label class="field__label">Assignee <span class="field__error" style="display:none;">Required</span></label>
+        <select class="select" id="task-assignee"></select>
+      </div>
+      <div class="field">
+        <label class="field__label">Status</label>
+        <select class="select" id="task-status">
+          <option value="to_do">To Do</option>
+          <option value="in_progress">In Progress</option>
+          <option value="done">Done</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="field__label">Due time <span class="fs-xs text-tertiary" style="font-weight:400;">(optional)</span></label>
+        <input class="input" type="datetime-local" id="task-due">
+      </div>
+    </div>
+    <div class="modal__foot">
+      <button class="btn btn--ghost" data-close-modal="task-modal" type="button">Cancel</button>
+      <button class="btn btn--primary" id="task-save-btn" type="button">Add task</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+<script src="../design-system/script.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+(function () {
+  var IIQ = window.IIQ, App = window.IIQApp;
+  var params = new URLSearchParams(window.location.search);
+  var incident = IIQ.getIncident(params.get("id") || "INC-1042");
+  var activeTaskFilter = "all";
+
+  /* ================= Org switcher ================= */
+  function renderOrgSwitcher() {
+    var currentId = App.getOrgId();
+    var current = IIQ.orgs.filter(function (o) { return o.id === currentId; })[0] || IIQ.orgs[0];
+    document.getElementById("current-org-name").textContent = current.name;
+    document.getElementById("current-org-role").textContent = IIQ.roleLabel[App.getRole()];
+    var menu = document.getElementById("org-switcher-menu");
+    menu.innerHTML = IIQ.orgs.map(function (o) {
+      return '<div class="org-switcher__item' + (o.id === currentId ? ' is-current' : '') + '" data-select-org="' + o.id + '">' +
+        '<span>' + (o.id === currentId ? '✓ ' : '') + o.name + '</span>' + App.roleBadge(o.role) + '</div>';
+    }).join("") + '<div class="org-switcher__divider"></div><div class="org-switcher__item" id="create-org-item">+ Create a new organization</div>';
+    document.getElementById("create-org-item").addEventListener("click", function () { window.location.href = "signup.html"; });
+  }
+
+  /* ================= Header + stepper ================= */
+  function renderHeader() {
+    var commander = IIQ.memberById(incident.commander);
+    var isResolved = incident.status === "resolved";
+    var editableTitle = !isResolved;
+    document.getElementById("incident-header").innerHTML =
+      '<div class="incident-header__top">' +
+        '<div>' +
+          '<div class="incident-header__id">' + incident.id +
+            (incident.source === "api" ? '<span class="badge badge--neutral" style="height:18px;">via API</span>' : '') + '</div>' +
+          '<h1 class="incident-header__title" id="incident-title" contenteditable="' + (editableTitle ? "true" : "false") + '" data-role="org_admin responder">' + incident.title + '</h1>' +
+          '<h1 class="incident-header__title" id="incident-title-static" data-role="viewer" style="display:none;">' + incident.title + '</h1>' +
+          '<div class="incident-header__badges">' +
+            '<span data-role="org_admin responder" id="severity-select-wrap"></span>' +
+            '<span data-role="viewer">' + App.sevBadge(incident.severity) + '</span>' +
+            App.statusBadge(incident.status, !isResolved) +
+            '<span class="fs-xs text-tertiary text-mono">' + incident.component + '</span>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="fs-sm text-secondary" style="margin-top:14px; max-width:70ch;">' + incident.description + '</div>' +
+      '<div class="stepper" id="stepper"></div>' +
+      '<div class="incident-side-grid">' +
+        '<div><div class="assignment-block__label">Incident Commander</div><div id="commander-block"></div></div>' +
+        '<div><div class="assignment-block__label">Responders</div><div id="responders-block"></div></div>' +
+      '</div>';
+
+    if (editableTitle) {
+      document.getElementById("severity-select-wrap").innerHTML =
+        '<select class="select" id="severity-select" style="width:auto; height:30px; font-size:12px; padding:0 26px 0 10px;">' +
+          ["sev1","sev2","sev3","sev4"].map(function (s) {
+            return '<option value="' + s + '"' + (s === incident.severity ? " selected" : "") + '>' + IIQ.sevLabel[s] + '</option>';
+          }).join("") +
+        '</select>';
+      document.getElementById("severity-select").addEventListener("change", function () {
+        incident.severity = this.value;
+        App.showToast({ type: "info", title: "Severity updated", body: incident.id + " is now " + IIQ.sevLabel[incident.severity] + "." });
+        renderHeader();
+        App.applyRoleVisibility();
+      });
+    } else {
+      // Resolved incident: classification is historical record — show a plain badge even to admins/responders.
+      document.getElementById("severity-select-wrap").innerHTML = App.sevBadge(incident.severity);
+    }
+    var titleEl = document.getElementById("incident-title");
+    if (titleEl) {
+      titleEl.addEventListener("blur", function () {
+        incident.title = this.textContent.trim() || incident.title;
+      });
+    }
+
+    renderStepper();
+    renderAssignment("commander-block", [commander], "Assign commander");
+    renderAssignment("responders-block", incident.responders.map(IIQ.memberById), "Add responder");
+    App.applyRoleVisibility();
+  }
+
+  function renderStepper() {
+    var currentIdx = IIQ.statusOrder.indexOf(incident.status);
+    var html = IIQ.statusOrder.map(function (status, idx) {
+      var cls = "stepper__step";
+      if (idx < currentIdx) cls += " is-done";
+      else if (idx === currentIdx) cls += " is-current";
+      else if (idx === currentIdx + 1) cls += " is-next";
+      else cls += " is-locked";
+      var dotContent = idx < currentIdx ? "✓" : (idx + 1);
+      return '<div class="' + cls + '" data-status="' + status + '" data-idx="' + idx + '">' +
+        '<div class="stepper__dot">' + dotContent + '</div>' +
+        '<div class="stepper__label">' + IIQ.statusLabel[status] + '</div></div>';
+    }).join("");
+    document.getElementById("stepper").innerHTML = html;
+
+    document.querySelectorAll(".stepper__step.is-next").forEach(function (el) {
+      el.setAttribute("data-role", "org_admin responder");
+      el.addEventListener("click", function () {
+        var nextStatus = el.getAttribute("data-status");
+        if (nextStatus === "resolved") {
+          App.openModal("resolve-modal");
+          return;
+        }
+        advanceStatus(nextStatus);
+      });
+    });
+    document.querySelectorAll(".stepper__step:not(.is-next)").forEach(function (el) {
+      if (!el.classList.contains("is-current") && !el.classList.contains("is-done")) {
+        el.title = "Resolve step by step — you can't skip ahead";
+      }
+    });
+    App.applyRoleVisibility();
+  }
+
+  function advanceStatus(nextStatus) {
+    var from = incident.status;
+    incident.status = nextStatus;
+    var now = new Date();
+    incident.timeline.push({
+      actor: incident.commander, type: "status", time: now.toTimeString().slice(0, 8),
+      body: "Status changed from " + IIQ.statusLabel[from] + " to " + IIQ.statusLabel[nextStatus] + ".",
+      publish: true, statusFrom: from, statusTo: nextStatus
+    });
+    App.showToast({ type: "success", title: "Status updated", body: incident.id + " moved to " + IIQ.statusLabel[nextStatus] + "." });
+    renderHeader();
+    renderTimeline();
+    renderPostmortem();
+  }
+
+  document.getElementById("confirm-resolve-btn").addEventListener("click", function () {
+    App.closeModal("resolve-modal");
+    advanceStatus("resolved");
+    App.showToast({ type: "success", title: "Incident resolved", body: "Postmortem draft has been generated from the timeline." });
+  });
+
+  function renderAssignment(containerId, members, actionLabel) {
+    var el = document.getElementById(containerId);
+    var valid = members.filter(Boolean);
+    var peopleHtml = valid.length
+      ? valid.map(function (m) {
+          return '<div class="assignment-person" style="margin-bottom:8px;">' + App.avatar(m) +
+            '<div><div class="assignment-person__name">' + m.name + '</div><div class="assignment-person__role">' + IIQ.roleLabel[m.role] + '</div></div></div>';
+        }).join("")
+      : '<div class="fs-sm text-tertiary" style="margin-bottom:8px;">Unassigned</div>';
+    el.innerHTML = peopleHtml +
+      '<button class="btn btn--secondary btn--sm" data-role="org_admin responder" data-assign-action="' + actionLabel + '">' + actionLabel + '</button>';
+    el.querySelector("[data-assign-action]").addEventListener("click", function () { openAssignModal(actionLabel); });
+    App.applyRoleVisibility(el);
+  }
+
+  function openAssignModal(title) {
+    document.getElementById("assign-modal-title").textContent = title;
+    var isCommanderPick = title.indexOf("commander") !== -1;
+    var pool = IIQ.members.filter(function (m) { return isCommanderPick ? m.role !== "viewer" : true; });
+    document.getElementById("assign-list").innerHTML = pool.map(function (m) {
+      var isAssigned = isCommanderPick ? incident.commander === m.id : incident.responders.indexOf(m.id) !== -1;
+      return '<div class="org-pick-row" data-member="' + m.id + '" style="margin-bottom:8px;">' +
+        '<div style="display:flex; align-items:center; gap:10px;">' + App.avatar(m, "sm") +
+        '<div><div class="fs-sm" style="font-weight:600;">' + m.name + '</div><div class="fs-xs text-tertiary">' + IIQ.roleLabel[m.role] + '</div></div></div>' +
+        '<span>' + (isAssigned ? '✓' : '+') + '</span></div>';
+    }).join("");
+    document.querySelectorAll("#assign-list [data-member]").forEach(function (row) {
+      row.addEventListener("click", function () {
+        var id = row.getAttribute("data-member");
+        if (isCommanderPick) {
+          incident.commander = id;
+        } else {
+          var idx = incident.responders.indexOf(id);
+          if (idx === -1) incident.responders.push(id); else incident.responders.splice(idx, 1);
+        }
+        renderHeader();
+        openAssignModal(title);
+      });
+    });
+    App.openModal("assign-modal");
+  }
+
+  /* ================= Timeline tab ================= */
+  function entryIcon(type) {
+    if (type === "status") return "●";
+    if (type === "joined") return "＋";
+    if (type === "declared") return "⚑";
+    return "✎";
+  }
+
+  function timelineEntryHtml(entry, isNew) {
+    var actor = IIQ.memberById(entry.actor) || { name: "System", initials: "SY" };
+    var statusClass = "";
+    if (entry.type === "status") {
+      if (entry.statusTo === "resolved") statusClass = "timeline-item--resolved";
+      else if (entry.statusTo === "identified") statusClass = "timeline-item--identified";
+      else if (entry.statusTo === "monitoring") statusClass = "timeline-item--monitoring";
+    } else if (entry.type === "declared") {
+      statusClass = "timeline-item--sev1";
+    }
+    var typeBadge = entry.type === "status"
+      ? '<span class="badge badge--' + entry.statusTo + '" style="height:20px;">Status → ' + IIQ.statusLabel[entry.statusTo] + '</span>'
+      : entry.type === "declared"
+        ? '<span class="badge badge--' + incident.severity + '" style="height:20px;">' + IIQ.sevLabel[incident.severity] + ' declared</span>'
+        : entry.type === "joined"
+          ? '<span class="badge badge--neutral" style="height:20px;">joined as responder</span>'
+          : '<span class="badge badge--neutral" style="height:20px;">update</span>';
+    var publishedPill = entry.publish ? '<span class="published-pill">● published</span>' : "";
+    return '<div class="timeline-item ' + statusClass + (isNew ? " incident-row-flash" : "") + '">' +
+      '<div class="timeline-item__dot"></div>' +
+      '<div class="timeline-item__head"><span class="timeline-item__actor">' + actor.name + '</span>' + typeBadge +
+      '<span class="timeline-item__time" title="' + entry.time + ' UTC">' + entry.time + '</span></div>' +
+      '<div class="timeline-item__body' + (entry.publish ? " timeline-item__body--public" : "") + '">' + entry.body + publishedPill + '</div>' +
+      '</div>';
+  }
+
+  function renderTimeline() {
+    var panel = document.getElementById("panel-timeline");
+    panel.innerHTML =
+      '<div class="tab-toolbar">' +
+        '<span class="live-indicator" id="live-indicator"><span class="live-indicator__dot"></span>Live</span>' +
+        '<button class="btn btn--secondary btn--sm" id="simulate-live-btn" type="button">▶ Simulate live update</button>' +
+      '</div>' +
+      '<div class="timeline" id="timeline-list"></div>' +
+      '<div id="composer-area"></div>';
+
+    document.getElementById("timeline-list").innerHTML = incident.timeline.map(function (e) { return timelineEntryHtml(e, false); }).join("");
+
+    var composerArea = document.getElementById("composer-area");
+    composerArea.innerHTML =
+      '<div class="composer" data-role="org_admin responder">' +
+        '<textarea class="textarea" id="update-text" placeholder="Post an update to the timeline…"></textarea>' +
+        '<div class="composer__row">' +
+          '<div class="composer__publish">' +
+            '<label class="toggle"><input type="checkbox" id="publish-toggle"><span class="toggle__track"></span></label>' +
+            '<div><div class="fs-sm" style="font-weight:500;">Publish to status page</div><div class="composer__publish-copy">Visible on your public status page</div></div>' +
+          '</div>' +
+          '<button class="btn btn--primary" id="post-update-btn" type="button" disabled>Post update</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="composer-note" data-role="viewer">Only Responders and Org Admins can post updates.</div>';
+
+    var textarea = document.getElementById("update-text");
+    var postBtn = document.getElementById("post-update-btn");
+    if (textarea) {
+      textarea.addEventListener("input", function () { postBtn.disabled = !textarea.value.trim(); });
+      postBtn.addEventListener("click", function () {
+        var body = textarea.value.trim();
+        if (!body) return;
+        var publish = document.getElementById("publish-toggle").checked;
+        var now = new Date();
+        var entry = { actor: "u1", type: "note", time: now.toTimeString().slice(0, 8), body: body, publish: publish };
+        // Attribute to the member matching the currently viewed role for realism.
+        var roleToUser = { org_admin: "u1", responder: "u2", viewer: "u1" };
+        entry.actor = roleToUser[App.getRole()] || "u1";
+        incident.timeline.push(entry);
+        document.getElementById("timeline-list").insertAdjacentHTML("beforeend", timelineEntryHtml(entry, true));
+        textarea.value = "";
+        document.getElementById("publish-toggle").checked = false;
+        postBtn.disabled = true;
+        App.showToast({ type: publish ? "info" : "success", title: "Update posted", body: publish ? "Posted to the timeline and published to the status page." : "Posted to the internal timeline." });
+      });
+    }
+
+    document.getElementById("simulate-live-btn").addEventListener("click", function () {
+      App.simulateLiveUpdate(incident, function (entry) {
+        document.getElementById("timeline-list").insertAdjacentHTML("beforeend", timelineEntryHtml(entry, true));
+        document.getElementById("timeline-list").scrollIntoView({ block: "end", behavior: "smooth" });
+      });
+      App.showToast({ type: "info", title: "Live update received", body: "A new timeline entry just arrived via WebSocket." });
+    });
+
+    App.applyRoleVisibility(panel);
+  }
+
+  /* ================= Tasks tab ================= */
+  function renderTasks() {
+    var panel = document.getElementById("panel-tasks");
+    var counts = { all: incident.tasks.length, to_do: 0, in_progress: 0, done: 0 };
+    incident.tasks.forEach(function (t) { counts[t.status]++; });
+
+    panel.innerHTML =
+      '<div class="tab-toolbar">' +
+        '<div class="tabs__list" id="task-filter" style="border-bottom:none;">' +
+          '<button class="tabs__btn is-active" data-filter="all">All (' + counts.all + ')</button>' +
+          '<button class="tabs__btn" data-filter="to_do">To Do (' + counts.to_do + ')</button>' +
+          '<button class="tabs__btn" data-filter="in_progress">In Progress (' + counts.in_progress + ')</button>' +
+          '<button class="tabs__btn" data-filter="done">Done (' + counts.done + ')</button>' +
+        '</div>' +
+        '<button class="btn btn--primary btn--sm" id="add-task-btn" data-role="org_admin responder">+ Add task</button>' +
+      '</div>' +
+      '<div id="task-list-wrap"></div>';
+
+    document.getElementById("task-filter").addEventListener("click", function (e) {
+      var btn = e.target.closest(".tabs__btn"); if (!btn) return;
+      document.querySelectorAll("#task-filter .tabs__btn").forEach(function (b) { b.classList.toggle("is-active", b === btn); });
+      activeTaskFilter = btn.getAttribute("data-filter");
+      renderTaskList();
+    });
+    document.getElementById("add-task-btn").addEventListener("click", openTaskModal);
+
+    renderTaskList();
+    App.applyRoleVisibility(panel);
+  }
+
+  function renderTaskList() {
+    var wrap = document.getElementById("task-list-wrap");
+    var rows = incident.tasks.filter(function (t) { return activeTaskFilter === "all" || t.status === activeTaskFilter; });
+
+    if (incident.tasks.length === 0) {
+      wrap.innerHTML = '<div class="empty-state"><div class="empty-state__icon">☑</div><p class="empty-state__title">No tasks yet</p><p class="empty-state__body">Add the first resolution step.</p><button class="btn btn--primary btn--sm" data-role="org_admin responder" id="empty-add-task">+ Add task</button></div>';
+      var btn = document.getElementById("empty-add-task");
+      if (btn) btn.addEventListener("click", openTaskModal);
+      App.applyRoleVisibility(wrap);
+      return;
+    }
+    if (rows.length === 0) {
+      wrap.innerHTML = '<div class="empty-state"><p class="empty-state__title" style="margin-bottom:4px;">No tasks in this status yet</p><button class="btn btn--ghost btn--sm" id="clear-task-filter">Clear filter</button></div>';
+      document.getElementById("clear-task-filter").addEventListener("click", function () {
+        activeTaskFilter = "all";
+        document.querySelectorAll("#task-filter .tabs__btn").forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-filter") === "all"); });
+        renderTaskList();
+      });
+      return;
+    }
+
+    var statusLabel = { to_do: "To Do", in_progress: "In Progress", done: "Done" };
+    wrap.innerHTML = '<div class="card">' + rows.map(function (t) {
+      var assignee = IIQ.memberById(t.assignee);
+      var overdue = t.due && new Date(t.due) < new Date() && t.status !== "done";
+      var dueLabel = t.due ? new Date(t.due).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "No due time";
+      return '<div class="task-row">' +
+        '<span data-role="org_admin responder"><select class="select task-status-select" data-task="' + t.id + '">' +
+          Object.keys(statusLabel).map(function (s) { return '<option value="' + s + '"' + (s === t.status ? " selected" : "") + '>' + statusLabel[s] + '</option>'; }).join("") +
+        '</select></span>' +
+        '<span class="badge badge--' + (t.status === "done" ? "resolved" : t.status === "in_progress" ? "identified" : "neutral") + '" data-role="viewer">' + statusLabel[t.status] + '</span>' +
+        '<span class="task-row__title">' + t.title + '</span>' +
+        '<span class="task-row__assignee">' + App.avatar(assignee, "sm") + assignee.name + '</span>' +
+        '<span class="task-row__due' + (overdue ? " is-overdue" : "") + '">' + (overdue ? "⚠ " : "") + dueLabel + '</span>' +
+      '</div>';
+    }).join("") + '</div>';
+
+    wrap.querySelectorAll(".task-status-select").forEach(function (sel) {
+      sel.addEventListener("change", function () {
+        var task = incident.tasks.filter(function (t) { return t.id === sel.getAttribute("data-task"); })[0];
+        task.status = sel.value;
+        App.showToast({ type: "success", title: "Task updated", body: "\"" + task.title + "\" marked " + statusLabel[task.status] + "." });
+        renderTaskList();
+        renderTasks.counts = null;
+        updateTaskTabCounts();
+      });
+    });
+    App.applyRoleVisibility(wrap);
+  }
+
+  function updateTaskTabCounts() {
+    var counts = { all: incident.tasks.length, to_do: 0, in_progress: 0, done: 0 };
+    incident.tasks.forEach(function (t) { counts[t.status]++; });
+    var labels = { all: "All", to_do: "To Do", in_progress: "In Progress", done: "Done" };
+    document.querySelectorAll("#task-filter .tabs__btn").forEach(function (b) {
+      var f = b.getAttribute("data-filter");
+      b.textContent = labels[f] + " (" + counts[f] + ")";
+    });
+  }
+
+  function openTaskModal() {
+    var select = document.getElementById("task-assignee");
+    select.innerHTML = IIQ.members.filter(function (m) { return m.role !== "viewer"; }).map(function (m) {
+      return '<option value="' + m.id + '">' + m.name + ' — ' + IIQ.roleLabel[m.role] + '</option>';
+    }).join("");
+    document.getElementById("task-title").value = "";
+    document.getElementById("task-status").value = "to_do";
+    document.getElementById("task-due").value = "";
+    App.openModal("task-modal");
+  }
+
+  document.getElementById("task-save-btn").addEventListener("click", function () {
+    var title = document.getElementById("task-title").value.trim();
+    var assignee = document.getElementById("task-assignee").value;
+    document.getElementById("f-task-title").classList.toggle("is-error", !title);
+    document.getElementById("f-task-title").querySelector(".field__error").style.display = title ? "none" : "inline";
+    if (!title) return;
+    var due = document.getElementById("task-due").value;
+    incident.tasks.push({
+      id: "t" + Date.now(),
+      title: title,
+      assignee: assignee,
+      status: document.getElementById("task-status").value,
+      due: due ? new Date(due).toISOString() : null
+    });
+    App.closeModal("task-modal");
+    App.showToast({ type: "success", title: "Task added", body: "\"" + title + "\" added to the task list." });
+    renderTasks();
+  });
+
+  /* ================= Postmortem tab ================= */
+  function renderPostmortem() {
+    var panel = document.getElementById("panel-postmortem");
+    if (incident.status !== "resolved") {
+      panel.innerHTML =
+        '<div class="empty-state">' +
+          '<div class="empty-state__icon">📄</div>' +
+          '<p class="empty-state__title">Postmortem not yet available</p>' +
+          '<p class="empty-state__body">The postmortem becomes available once this incident is Resolved. Current status: ' + IIQ.statusLabel[incident.status] + '.</p>' +
+        '</div>';
+      return;
+    }
+    if (!incident.postmortem) {
+      incident.postmortem = { summary: "", rootCause: "", impact: "", actionItems: [], lastEdited: "Not yet edited" };
+    }
+    var pm = incident.postmortem;
+    var isViewer = App.getRole() === "viewer";
+
+    function sectionBody(key, placeholder) {
+      var val = pm[key] || "";
+      if (isViewer) {
+        return val ? '<p class="fs-sm" style="white-space:pre-wrap;">' + val + '</p>' : '<div class="pm-placeholder">' + placeholder + '</div>';
+      }
+      return '<textarea class="textarea" data-pm-field="' + key + '" placeholder="' + placeholder + '" rows="4">' + val + '</textarea>';
+    }
+
+    var timelineSeed = incident.timeline.map(function (e) {
+      var actor = IIQ.memberById(e.actor) || { name: "System" };
+      return '<div class="pm-seed-item"><div class="pm-seed-item__time">' + e.time + '</div><div class="fs-sm"><strong>' + actor.name + '</strong> — ' + e.body + '</div></div>';
+    }).join("");
+
+    var actionItemsHtml = (pm.actionItems || []).map(function (item, idx) {
+      if (isViewer) {
+        return '<div class="pm-action-item"><input type="checkbox" disabled' + (item.done ? " checked" : "") + '> <span>' + item.text + '</span></div>';
+      }
+      return '<div class="pm-action-item"><label class="check"><input type="checkbox" data-ai-done="' + idx + '"' + (item.done ? " checked" : "") + '></label><input class="input" data-ai-text="' + idx + '" value="' + item.text.replace(/"/g, '&quot;') + '" style="flex:1;"></div>';
+    }).join("");
+
+    panel.innerHTML =
+      '<div class="pm-layout">' +
+        '<nav class="pm-nav">' +
+          '<a href="#pm-summary">Summary</a><a href="#pm-rootcause">Root cause</a><a href="#pm-impact">Impact</a><a href="#pm-timeline">Timeline</a><a href="#pm-actions">Action items</a>' +
+        '</nav>' +
+        '<div style="min-width:0;">' +
+          '<div class="pm-section" id="pm-summary">' +
+            '<div class="pm-section__head"><h3 class="pm-section__title">Summary</h3><span class="pm-save-state" data-role="org_admin responder">Saved</span></div>' +
+            sectionBody("summary", "No summary written yet — add one.") +
+          '</div>' +
+          '<div class="pm-section" id="pm-rootcause">' +
+            '<div class="pm-section__head"><h3 class="pm-section__title">Root Cause</h3><span class="pm-save-state" data-role="org_admin responder">Saved</span></div>' +
+            sectionBody("rootCause", "No root cause recorded yet — add one.") +
+          '</div>' +
+          '<div class="pm-section" id="pm-impact">' +
+            '<div class="pm-section__head"><h3 class="pm-section__title">Impact</h3><span class="pm-save-state" data-role="org_admin responder">Saved</span></div>' +
+            sectionBody("impact", "No impact summary yet — add one.") +
+          '</div>' +
+          '<div class="pm-section" id="pm-timeline">' +
+            '<div class="pm-section__head"><h3 class="pm-section__title">Timeline <span class="badge badge--info">Auto-seeded</span></h3></div>' +
+            '<div class="card">' + timelineSeed + '</div>' +
+          '</div>' +
+          '<div class="pm-section" id="pm-actions">' +
+            '<div class="pm-section__head"><h3 class="pm-section__title">Follow-up Action Items</h3></div>' +
+            '<div id="pm-action-list">' + (actionItemsHtml || '<div class="pm-placeholder">No action items yet.</div>') + '</div>' +
+            '<button class="btn btn--secondary btn--sm" id="add-action-item-btn" data-role="org_admin responder" style="margin-top:8px;">+ Add action item</button>' +
+            '<div class="pm-footer-note">Last edited by ' + pm.lastEdited + '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    if (!isViewer) {
+      panel.querySelectorAll("[data-pm-field]").forEach(function (ta) {
+        ta.addEventListener("input", function () {
+          pm[key_of(ta)] = ta.value;
+          var stateEl = ta.closest(".pm-section").querySelector(".pm-save-state");
+          stateEl.textContent = "Saving…"; stateEl.classList.add("is-saving");
+          clearTimeout(ta._saveTimer);
+          ta._saveTimer = setTimeout(function () { stateEl.textContent = "Saved"; stateEl.classList.remove("is-saving"); }, 600);
+        });
+      });
+      function key_of(ta) { return ta.getAttribute("data-pm-field"); }
+
+      panel.querySelectorAll("[data-ai-text]").forEach(function (input) {
+        input.addEventListener("input", function () { pm.actionItems[+input.getAttribute("data-ai-text")].text = input.value; });
+      });
+      panel.querySelectorAll("[data-ai-done]").forEach(function (cb) {
+        cb.addEventListener("change", function () { pm.actionItems[+cb.getAttribute("data-ai-done")].done = cb.checked; });
+      });
+      var addBtn = document.getElementById("add-action-item-btn");
+      if (addBtn) addBtn.addEventListener("click", function () {
+        pm.actionItems.push({ text: "", done: false });
+        renderPostmortem();
+      });
+    }
+    App.applyRoleVisibility(panel);
+  }
+
+  /* ================= Tabs wiring ================= */
+  document.querySelectorAll("#incident-tabs .tabs__btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll("#incident-tabs .tabs__btn").forEach(function (b) { b.classList.toggle("is-active", b === btn); });
+      document.querySelectorAll("#incident-tabs .tabs__panel").forEach(function (p) { p.classList.toggle("is-active", p.getAttribute("data-panel") === btn.getAttribute("data-tab")); });
+    });
+  });
+
+  /* Re-render content whenever the demo role changes (role-select triggers full reload, so this
+     mainly matters for first paint, but we also listen in case another tab changed localStorage). */
+  document.getElementById("role-select") && document.getElementById("role-select").addEventListener("change", function () {});
+
+  renderOrgSwitcher();
+  renderHeader();
+  renderTimeline();
+  renderTasks();
+  renderPostmortem();
+  App.init();
+})();
+</script>
+</body>
+</html>

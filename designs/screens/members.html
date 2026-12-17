@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Members — IncidentIQ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../design-system/styles.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<div class="app-shell">
+
+  <header class="app-topbar">
+    <a class="app-topbar__brand" href="dashboard.html"><span class="app-topbar__logo">iQ</span>IncidentIQ</a>
+
+    <div class="org-switcher" id="org-switcher">
+      <button class="org-switcher__trigger" type="button">
+        <span id="current-org-name">Acme Corp</span>
+        <span class="badge badge--role" id="current-org-role">Org Admin</span>
+        <span class="org-switcher__caret">▾</span>
+      </button>
+      <div class="org-switcher__menu" id="org-switcher-menu"></div>
+    </div>
+
+    <div class="app-topbar__spacer"></div>
+
+    <div class="role-switcher tooltip" data-tooltip="Demo control — preview the UI as a different role. Members is Org-Admin-only: switching away hides this page's nav item entirely.">
+      <label for="role-select">Viewing as</label>
+      <select class="select" id="role-select">
+        <option value="org_admin">Org Admin — Priya Nair</option>
+        <option value="responder">Responder — Arjun Mehta</option>
+        <option value="viewer">Viewer — Maya Chen</option>
+      </select>
+    </div>
+    <div class="app-topbar__user">
+      <span class="avatar avatar--sm">PN</span>
+      <a href="login.html" class="fs-xs text-tertiary" style="text-decoration:none;">Log out</a>
+    </div>
+  </header>
+
+  <aside class="sidebar">
+    <div class="navgroup">
+      <div class="navgroup__title">Workspace</div>
+      <a class="navlink" href="dashboard.html">Incidents</a>
+      <a class="navlink" href="status-page.html" target="_blank" rel="noopener">Status page ↗</a>
+    </div>
+    <div class="navgroup" data-role="org_admin">
+      <div class="navgroup__title">Organization</div>
+      <a class="navlink is-active" href="members.html">Members</a>
+    </div>
+  </aside>
+
+  <main class="app-main">
+
+    <div id="denied-state" style="display:none;">
+      <div class="empty-state" style="margin-top:60px;">
+        <div class="empty-state__icon">🔒</div>
+        <p class="empty-state__title">You don't have permission to view this page</p>
+        <p class="empty-state__body">Only Org Admins can manage organization members. Switch back to Org Admin above to preview this screen, or head back to your incidents.</p>
+        <a class="btn btn--primary btn--sm" href="dashboard.html">Back to dashboard</a>
+      </div>
+    </div>
+
+    <div id="members-content">
+      <div class="page-head">
+        <div>
+          <p class="page-head__eyebrow">Acme Corp · Organization Settings</p>
+          <h1 class="page-head__title">Members</h1>
+          <p class="page-head__desc">Invite teammates and assign roles. Every org has exactly three roles: Org Admin, Responder, Viewer.</p>
+        </div>
+        <div class="page-head__actions">
+          <button class="btn btn--primary" id="invite-btn" type="button">+ Invite member</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Member</th><th>Email</th><th>Role</th><th>Joined</th><th></th></tr></thead>
+          <tbody id="members-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Invite modal -->
+<div class="modal-overlay" id="invite-modal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal__head"><h3 class="modal__title">Invite member</h3><button class="modal__close" data-close-modal="invite-modal">&times;</button></div>
+    <div class="modal__body">
+      <div class="field" id="f-invite-email">
+        <label class="field__label">Email <span class="field__error" style="display:none;">Required</span></label>
+        <input class="input" type="email" id="invite-email" placeholder="teammate@acme.io">
+      </div>
+      <div class="field">
+        <label class="field__label">Role</label>
+        <select class="select" id="invite-role">
+          <option value="viewer" selected>Viewer</option>
+          <option value="responder">Responder</option>
+          <option value="org_admin">Org Admin</option>
+        </select>
+        <span class="field__hint">Defaults to Viewer — the least-privileged role.</span>
+      </div>
+    </div>
+    <div class="modal__foot">
+      <button class="btn btn--ghost" data-close-modal="invite-modal" type="button">Cancel</button>
+      <button class="btn btn--primary" id="send-invite-btn" type="button">Send invite</button>
+    </div>
+  </div>
+</div>
+
+<!-- Remove confirm -->
+<div class="modal-overlay" id="remove-modal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal__head"><h3 class="modal__title">Remove member?</h3><button class="modal__close" data-close-modal="remove-modal">&times;</button></div>
+    <div class="modal__body" id="remove-modal-body">They will lose all access to this organization.</div>
+    <div class="modal__foot">
+      <button class="btn btn--ghost" data-close-modal="remove-modal" type="button">Cancel</button>
+      <button class="btn btn--destructive" id="confirm-remove-btn" type="button">Remove member</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+<script src="../design-system/script.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+(function () {
+  var IIQ = window.IIQ, App = window.IIQApp;
+  var members = IIQ.members.slice();
+  var pendingRemoveId = null;
+
+  function renderOrgSwitcher() {
+    var currentId = App.getOrgId();
+    var current = IIQ.orgs.filter(function (o) { return o.id === currentId; })[0] || IIQ.orgs[0];
+    document.getElementById("current-org-name").textContent = current.name;
+    document.getElementById("current-org-role").textContent = IIQ.roleLabel[App.getRole()];
+    var menu = document.getElementById("org-switcher-menu");
+    menu.innerHTML = IIQ.orgs.map(function (o) {
+      return '<div class="org-switcher__item' + (o.id === currentId ? ' is-current' : '') + '" data-select-org="' + o.id + '">' +
+        '<span>' + (o.id === currentId ? '✓ ' : '') + o.name + '</span>' + App.roleBadge(o.role) + '</div>';
+    }).join("") + '<div class="org-switcher__divider"></div><div class="org-switcher__item" id="create-org-item">+ Create a new organization</div>';
+    document.getElementById("create-org-item").addEventListener("click", function () { window.location.href = "signup.html"; });
+  }
+
+  function adminCount() { return members.filter(function (m) { return m.role === "org_admin"; }).length; }
+
+  function renderTable() {
+    var tbody = document.getElementById("members-tbody");
+    tbody.innerHTML = members.map(function (m) {
+      var isLastAdmin = m.role === "org_admin" && adminCount() === 1;
+      return '<tr>' +
+        '<td><div class="member-name-cell">' + App.avatar(m, "sm") + '<span style="font-weight:600;">' + m.name + '</span></div></td>' +
+        '<td class="fs-sm text-tertiary">' + m.email + '</td>' +
+        '<td><select class="select" data-member="' + m.id + '" style="width:auto; height:32px; font-size:13px;">' +
+          ["org_admin","responder","viewer"].map(function (r) { return '<option value="' + r + '"' + (r === m.role ? " selected" : "") + '>' + IIQ.roleLabel[r] + '</option>'; }).join("") +
+        '</select></td>' +
+        '<td class="fs-sm text-tertiary">' + m.joined + '</td>' +
+        '<td style="text-align:right;">' +
+          '<span class="tooltip" data-tooltip="' + (isLastAdmin ? "An organization must have at least one Org Admin" : "Remove member") + '">' +
+            '<button class="btn btn--icon btn--secondary btn--sm" data-remove="' + m.id + '"' + (isLastAdmin ? " disabled" : "") + '>✕</button>' +
+          '</span>' +
+        '</td>' +
+      '</tr>';
+    }).join("");
+
+    tbody.querySelectorAll("select[data-member]").forEach(function (sel) {
+      sel.addEventListener("change", function () {
+        var m = members.filter(function (x) { return x.id === sel.getAttribute("data-member"); })[0];
+        var prev = m.role;
+        if (prev === "org_admin" && adminCount() === 1 && sel.value !== "org_admin") {
+          sel.value = prev;
+          App.showToast({ type: "warning", title: "Can't change role", body: "An organization must have at least one Org Admin." });
+          return;
+        }
+        m.role = sel.value;
+        App.showToast({ type: "success", title: "Role updated", body: m.name + " is now " + IIQ.roleLabel[m.role] + "." });
+        renderTable();
+      });
+    });
+    tbody.querySelectorAll("button[data-remove]:not(:disabled)").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        pendingRemoveId = btn.getAttribute("data-remove");
+        var m = members.filter(function (x) { return x.id === pendingRemoveId; })[0];
+        document.getElementById("remove-modal-body").textContent = "Remove " + m.name + " from Acme Corp? They will lose all access.";
+        App.openModal("remove-modal");
+      });
+    });
+  }
+
+  document.getElementById("confirm-remove-btn").addEventListener("click", function () {
+    var m = members.filter(function (x) { return x.id === pendingRemoveId; })[0];
+    members = members.filter(function (x) { return x.id !== pendingRemoveId; });
+    App.closeModal("remove-modal");
+    App.showToast({ type: "success", title: "Member removed", body: m.name + " no longer has access to Acme Corp." });
+    renderTable();
+  });
+
+  document.getElementById("invite-btn").addEventListener("click", function () {
+    document.getElementById("invite-email").value = "";
+    document.getElementById("invite-role").value = "viewer";
+    document.getElementById("f-invite-email").classList.remove("is-error");
+    App.openModal("invite-modal");
+  });
+
+  document.getElementById("send-invite-btn").addEventListener("click", function () {
+    var email = document.getElementById("invite-email").value.trim();
+    var wrap = document.getElementById("f-invite-email");
+    wrap.classList.toggle("is-error", !email);
+    wrap.querySelector(".field__error").style.display = email ? "none" : "inline";
+    if (!email) return;
+    var role = document.getElementById("invite-role").value;
+    var name = email.split("@")[0].replace(/[._]/g, " ");
+    name = name.replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+    var initials = name.split(" ").map(function (p) { return p[0]; }).join("").slice(0, 2).toUpperCase();
+    members.push({ id: "u" + Date.now(), name: name, email: email, role: role, initials: initials, joined: "Just now", status: "online" });
+    App.closeModal("invite-modal");
+    App.showToast({ type: "success", title: "Invite sent", body: email + " has been invited as " + IIQ.roleLabel[role] + "." });
+    renderTable();
+  });
+
+  function applyAccessGate() {
+    var role = App.getRole();
+    var denied = role !== "org_admin";
+    document.getElementById("denied-state").style.display = denied ? "block" : "none";
+    document.getElementById("members-content").style.display = denied ? "none" : "block";
+  }
+
+  renderOrgSwitcher();
+  renderTable();
+  applyAccessGate();
+  App.init();
+  document.getElementById("role-select").addEventListener("change", applyAccessGate);
+})();
+</script>
+</body>
+</html>

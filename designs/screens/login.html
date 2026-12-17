@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Log in — IncidentIQ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../design-system/styles.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-card__brand">
+      <span class="auth-card__logo">iQ</span> IncidentIQ
+    </div>
+    <h1 class="auth-card__title">Log in</h1>
+    <p class="auth-card__subtitle">Welcome back. Your incidents are waiting.</p>
+
+    <div class="alert alert--danger" id="login-error" style="display:none; margin-bottom:16px;">
+      <span class="alert__icon">⛔</span>
+      <div><p class="alert__title">Invalid email or password</p><p class="alert__body">Double-check your credentials and try again.</p></div>
+    </div>
+
+    <form id="login-form" novalidate>
+      <div class="field" id="field-email">
+        <label class="field__label" for="email">Email</label>
+        <input class="input" type="email" id="email" placeholder="you@company.com" value="priya@acme.io" autocomplete="username">
+      </div>
+      <div class="field" id="field-password">
+        <label class="field__label" for="password">Password</label>
+        <div class="input-with-icon">
+          <input class="input" type="password" id="password" placeholder="••••••••" value="demo-password" autocomplete="current-password">
+          <button type="button" class="input-icon-btn" id="toggle-password">Show</button>
+        </div>
+      </div>
+
+      <button class="btn btn--primary" type="submit" id="login-submit" style="width:100%; margin-top:8px;">Log in</button>
+    </form>
+
+    <p class="auth-card__footer">Don't have an account? <a href="signup.html">Sign up</a></p>
+    <p class="fs-xs text-tertiary" style="text-align:center; margin-top:14px;">Demo tip: any email/password logs you in as <strong>Priya Nair</strong> (Org Admin, Acme Corp). Use the role switcher inside the app to preview other roles.</p>
+  </div>
+</div>
+
+<div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+<script src="../design-system/script.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+  (function () {
+    var form = document.getElementById("login-form");
+    var errorAlert = document.getElementById("login-error");
+    var submitBtn = document.getElementById("login-submit");
+    var toggleBtn = document.getElementById("toggle-password");
+    var passwordInput = document.getElementById("password");
+
+    toggleBtn.addEventListener("click", function () {
+      var isPw = passwordInput.type === "password";
+      passwordInput.type = isPw ? "text" : "password";
+      toggleBtn.textContent = isPw ? "Hide" : "Show";
+    });
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      errorAlert.style.display = "none";
+      document.getElementById("field-email").classList.remove("is-error");
+      document.getElementById("field-password").classList.remove("is-error");
+
+      var email = document.getElementById("email").value.trim();
+      var password = passwordInput.value;
+      var valid = true;
+      if (!email) { document.getElementById("field-email").classList.add("is-error"); valid = false; }
+      if (!password) { document.getElementById("field-password").classList.add("is-error"); valid = false; }
+      if (!valid) return;
+
+      var original = submitBtn.innerHTML;
+      submitBtn.innerHTML = '<span class="spinner"></span>Logging in…';
+      submitBtn.disabled = true;
+
+      setTimeout(function () {
+        // Demo: intentionally never fails unless the user types "fail" as the password,
+        // so reviewers can also see the invalid-credentials state on request.
+        if (password === "fail") {
+          submitBtn.innerHTML = original;
+          submitBtn.disabled = false;
+          errorAlert.style.display = "flex";
+          return;
+        }
+        try {
+          localStorage.setItem("iiq-demo-role", "org_admin");
+          localStorage.setItem("iiq-demo-org", "acme");
+        } catch (err) {}
+        window.location.href = "org-selector.html";
+      }, 900);
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IncidentIQ — Design System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="page">
+
+  <header class="topbar">
+    <div class="topbar__brand">
+      <span class="topbar__logo">iQ</span>
+      IncidentIQ <span class="fs-xs" style="margin-left:4px;">Design System</span>
+    </div>
+    <div class="topbar__actions">
+      <span class="badge badge--live"><span class="badge__dot" style="color:var(--status-monitoring)"></span>Live demo</span>
+      <button class="btn btn--secondary btn--sm" id="theme-toggle" type="button">
+        <span id="theme-toggle-label">Switch to light</span>
+      </button>
+    </div>
+  </header>
+
+  <aside class="sidebar">
+    <div class="navgroup">
+      <div class="navgroup__title">Contents</div>
+      <a class="navlink" href="#colors">Colors &amp; tokens</a>
+      <a class="navlink" href="#typography">Typography</a>
+      <a class="navlink" href="#buttons">Buttons</a>
+      <a class="navlink" href="#forms">Forms</a>
+      <a class="navlink" href="#badges">Badges &amp; pills</a>
+      <a class="navlink" href="#cards">Cards</a>
+      <a class="navlink" href="#tables">Tables</a>
+      <a class="navlink" href="#modal">Modal / dialog</a>
+      <a class="navlink" href="#tabs">Tabs</a>
+      <a class="navlink" href="#nav">Navigation</a>
+      <a class="navlink" href="#alerts">Alerts, toasts &amp; banners</a>
+      <a class="navlink" href="#avatars">Avatars</a>
+      <a class="navlink" href="#tooltips">Tooltips</a>
+      <a class="navlink" href="#empty">Empty states</a>
+      <a class="navlink" href="#timeline">Timeline / activity feed</a>
+      <a class="navlink" href="#elevation">Spacing &amp; elevation</a>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- ============================= INTRO ============================= -->
+    <section class="section">
+      <h1 class="fs-3xl">IncidentIQ Design System</h1>
+      <p class="fs-base text-secondary" style="max-width:68ch;">
+        A living style guide for the IncidentIQ command center — a calm, technical, high-trust
+        visual language for declaring, coordinating, and documenting production incidents.
+        Dark mode is the default working surface for on-call responders; a light theme is
+        fully supported. Severity and status colors are the backbone of the system and are
+        tuned for quick scanning and accessible contrast.
+      </p>
+    </section>
+
+    <!-- ============================= COLORS ============================= -->
+    <section class="section" id="colors">
+      <div class="section__head">
+        <p class="section__eyebrow">Foundations</p>
+        <h2 class="section__title">Color palette</h2>
+        <p class="section__desc">Brand, neutrals, and the semantic systems that drive severity and status recognition across the product.</p>
+      </div>
+
+      <div class="subblock">
+        <h3 class="subblock__title">Brand</h3>
+        <div class="swatch-grid">
+          <div class="swatch"><div class="swatch__fill" style="background:var(--brand-300)"></div><div class="swatch__meta"><span class="swatch__name">Brand 300</span><span class="swatch__value">#8ea8ff</span></div></div>
+          <div class="swatch"><div class="swatch__fill" style="background:var(--brand-400)"></div><div class="swatch__meta"><span class="swatch__name">Brand 400</span><span class="swatch__value">#5f80ff</span></div></div>
+          <div class="swatch"><div class="swatch__fill" style="background:var(--brand-500)"></div><div class="swatch__meta"><span class="swatch__name">Brand 500 · Primary</span><span class="swatch__value">#3d63f5</span></div></div>
+          <div class="swatch"><div class="swatch__fill" style="background:var(--brand-600)"></div><div class="swatch__meta"><span class="swatch__name">Brand 600</span><span class="swatch__value">#2d4ed8</span></div></div>
+          <div class="swatch"><div class="swatch__fill" style="background:var(--brand-800)"></div><div class="swatch__meta"><span class="swatch__name">Brand 800</span><span class="swatch__value">#1f3488</span></div></div>
+          <div class="swatch"><div class="swatch__fill" style="background:var(--accent-500)"></div><div class="swatch__meta"><span class="swatch__name">Accent (live)</span><span class="swatch__value">#06b6d4</span></div></div>
+        </div>
+      </div>
+
+      <div class="subblock">
+        <h3 class="subblock__title">Neutrals</h3>
+        <div class="swatch-grid">
+          <div class="swatch"><div class="swatch__fill" style="background:var(--neutral-50)"></div><div class="swatch__meta"><span class="swatch__name">Neutral 50</span><span class="swatch__value">#f6f7fb</span></div></div>
+          <div class="swatch"><div class="swatch__fill" style="background:var(--neutral-200)"></div><div class="swatch__meta"><span class="swatch__name">Neutral 200</span><span class="swatch__value">#d6dae6</span></div></div>
+          <div class="swatch"><div class="swatch__fill" style="background:var(--neutral-400)"></div><div class="swatch__meta"><span class="swatch__name">Neutral 400</span><span class="swatch__value">#9499b3</span></div></div>
+          <div class="swatch"><div class="swatch__fill" style="background:var(--neutral-600)"></div><div class="swatch__meta"><span class="swatch__name">Neutral 600</span><span class="swatch__value">#565b78</span></div></div>
+          <div class="swatch"><div class="swatch__fill" style="background:var(--neutral-800)"></div><div class="swatch__meta"><span class="swatch__name">Neutral 800</span><span class="swatch__value">#23263a</span></div></div>
+          <div class="swatch"><div class="swatch__fill" style="background:var(--neutral-950)"></div><div class="swatch__meta"><span class="swatch__name">Neutral 950 · Canvas</span><span class="swatch__value">#0b0c13</span></div></div>
+        </div>
+      </div>
+
+      <div class="subblock">
+        <h3 class="subblock__title">Severity scale — SEV1 (critical) → SEV4 (minor)</h3>
+        <div class="swatch-grid">
+          <div class="swatch"><div class="swatch__fill" style="background:var(--sev1)"></div><div class="swatch__meta"><span class="swatch__name">SEV1 · Critical</span><span class="swatch__value">#ef4444</span></div></div>
+          <div class="swatch"><div class="swatch__fill" style="background:var(--sev2)"></div><div class="swatch__meta"><span class="swatch__name">SEV2 · High</span><span class="swatch__value">#f97316</span></div></div>
+          <div class="swatch"><div class="swatch__fill" style="background:var(--sev3)"></div><div class="swatch__meta"><span class="swatch__name">SEV3 · Moderate</span><span class="swatch__value">#eab308</span></div></div>
+          <div class="swatch"><div class="swatch__fill" style="background:var(--sev4)"></div><div class="swatch__meta"><span class="swatch__name">SEV4 · Minor</span><span class="swatch__value">#3b82f6</span></div></div>
+        </div>
+      </div>
+
+      <div class="subblock">
+        <h3 class="subblock__title">Status lifecycle — Investigating → Identified → Monitoring → Resolved</h3>
+        <div class="swatch-grid">
+          <div class="swatch"><div class="swatch__fill" style="background:var(--status-investigating)"></div><div class="swatch__meta"><span class="swatch__name">Investigating</span><span class="swatch__value">#f59e0b</span></div></div>
+          <div class="swatch"><div class="swatch__fill" style="background:var(--status-identified)"></div><div class="swatch__meta"><span class="swatch__name">Identified</span><span class="swatch__value">#8b5cf6</span></div></div>
+          <div class="swatch"><div class="swatch__fill" style="background:var(--status-monitoring)"></div><div class="swatch__meta"><span class="swatch__name">Monitoring</span><span class="swatch__value">#06b6d4</span></div></div>
+          <div class="swatch"><div class="swatch__fill" style="background:var(--status-resolved)"></div><div class="swatch__meta"><span class="swatch__name">Resolved</span><span class="swatch__value">#22c55e</span></div></div>
+        </div>
+      </div>
+
+      <div class="subblock">
+        <h3 class="subblock__title">System feedback</h3>
+        <div class="swatch-grid">
+          <div class="swatch"><div class="swatch__fill" style="background:var(--success-500)"></div><div class="swatch__meta"><span class="swatch__name">Success</span><span class="swatch__value">#22c55e</span></div></div>
+          <div class="swatch"><div class="swatch__fill" style="background:var(--warning-500)"></div><div class="swatch__meta"><span class="swatch__name">Warning</span><span class="swatch__value">#f59e0b</span></div></div>
+          <div class="swatch"><div class="swatch__fill" style="background:var(--danger-500)"></div><div class="swatch__meta"><span class="swatch__name">Danger</span><span class="swatch__value">#ef4444</span></div></div>
+          <div class="swatch"><div class="swatch__fill" style="background:var(--info-500)"></div><div class="swatch__meta"><span class="swatch__name">Info</span><span class="swatch__value">#3b82f6</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================= TYPOGRAPHY ============================= -->
+    <section class="section" id="typography">
+      <div class="section__head">
+        <p class="section__eyebrow">Foundations</p>
+        <h2 class="section__title">Typography</h2>
+        <p class="section__desc">Inter, a clean professional sans-serif, for all UI copy. JetBrains Mono for timestamps, IDs and code.</p>
+      </div>
+      <div class="type-sample"><span class="type-sample__label">4xl / 48</span><p class="type-sample__text fs-4xl">Declare an incident</p></div>
+      <div class="type-sample"><span class="type-sample__label">3xl / 38</span><p class="type-sample__text fs-3xl">Database latency spike</p></div>
+      <div class="type-sample"><span class="type-sample__label">2xl / 30</span><p class="type-sample__text fs-2xl">Incident #INC-1042</p></div>
+      <div class="type-sample"><span class="type-sample__label">xl / 24</span><p class="type-sample__text fs-xl">Payments API — checkout failures</p></div>
+      <div class="type-sample"><span class="type-sample__label">lg / 20</span><p class="type-sample__text fs-lg">Root cause identified</p></div>
+      <div class="type-sample"><span class="type-sample__label">md / 17</span><p class="type-sample__text fs-md">Responders have been notified</p></div>
+      <div class="type-sample"><span class="type-sample__label">base / 15</span><p class="type-sample__text fs-base">Fix deployed to production, monitoring error rates for recurrence over the next 30 minutes.</p></div>
+      <div class="type-sample"><span class="type-sample__label">sm / 13</span><p class="type-sample__text fs-sm">Posted by Priya Nair · Incident Commander</p></div>
+      <div class="type-sample"><span class="type-sample__label">xs / 12</span><p class="type-sample__text fs-xs">2026-12-17 09:42:11 UTC</p></div>
+      <div class="type-sample"><span class="type-sample__label">mono</span><p class="type-sample__text text-mono fs-sm">POST /api/incidents · 503</p></div>
+    </section>
+
+    <!-- ============================= BUTTONS ============================= -->
+    <section class="section" id="buttons">
+      <div class="section__head">
+        <p class="section__eyebrow">Components</p>
+        <h2 class="section__title">Buttons</h2>
+        <p class="section__desc">Primary, secondary, ghost and destructive variants, each with default, hover, disabled and loading states, in three sizes.</p>
+      </div>
+
+      <div class="subblock">
+        <h3 class="subblock__title">Variants</h3>
+        <div class="row">
+          <button class="btn btn--primary">Primary action</button>
+          <button class="btn btn--secondary">Secondary</button>
+          <button class="btn btn--ghost">Ghost</button>
+          <button class="btn btn--destructive">Resolve &amp; close</button>
+          <button class="btn btn--destructive-ghost">Delete incident</button>
+        </div>
+      </div>
+
+      <div class="subblock">
+        <h3 class="subblock__title">Sizes</h3>
+        <div class="row">
+          <button class="btn btn--primary btn--sm">Small</button>
+          <button class="btn btn--primary">Default</button>
+          <button class="btn btn--primary btn--lg">Large</button>
+        </div>
+      </div>
+
+      <div class="subblock">
+        <h3 class="subblock__title">States</h3>
+        <div class="row">
+          <button class="btn btn--primary">Default</button>
+          <button class="btn btn--primary" disabled>Disabled</button>
+          <button class="btn btn--primary" id="loading-demo-btn" type="button"><span class="spinner"></span>Declaring…</button>
+          <button class="btn btn--secondary" disabled>Disabled secondary</button>
+        </div>
+      </div>
+
+      <div class="subblock">
+        <h3 class="subblock__title">With icon</h3>
+        <div class="row">
+          <button class="btn btn--primary">+ Declare incident</button>
+          <button class="btn btn--icon btn--secondary" aria-label="Refresh" title="Refresh">⟳</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================= FORMS ============================= -->
+    <section class="section" id="forms">
+      <div class="section__head">
+        <p class="section__eyebrow">Components</p>
+        <h2 class="section__title">Form elements</h2>
+        <p class="section__desc">Inputs, selects, textareas, checkboxes, radios and toggles with default, focus, error and disabled states.</p>
+      </div>
+
+      <div class="grid grid--2">
+        <div>
+          <div class="field">
+            <label class="field__label">Incident title</label>
+            <input class="input" type="text" placeholder="e.g. Checkout 500 errors spiking">
+            <span class="field__hint">Keep it short and specific — this appears on the status page.</span>
+          </div>
+
+          <div class="field">
+            <label class="field__label">Affected service</label>
+            <select class="select">
+              <option>payments-api</option>
+              <option>auth-service</option>
+              <option>web-frontend</option>
+              <option>postgres-primary</option>
+            </select>
+          </div>
+
+          <div class="field is-error">
+            <label class="field__label">Severity <span class="field__error">Required</span></label>
+            <select class="select">
+              <option value="">Select a severity…</option>
+              <option>SEV1 — Critical</option>
+              <option>SEV2 — High</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="field__label">Description</label>
+            <textarea class="textarea" placeholder="What's currently happening? What's the customer impact?"></textarea>
+          </div>
+
+          <div class="field">
+            <label class="field__label">Locked field</label>
+            <input class="input" type="text" value="INC-1042" disabled>
+          </div>
+        </div>
+
+        <div>
+          <div class="field">
+            <span class="field__label">Notify on</span>
+            <label class="check"><input type="checkbox" checked> Internal responders</label>
+            <label class="check"><input type="checkbox"> Public status page</label>
+            <label class="check"><input type="checkbox" disabled> Customer email digest (disabled)</label>
+          </div>
+
+          <div class="field">
+            <span class="field__label">Incident commander role</span>
+            <label class="radio"><input type="radio" name="role" checked> Assign to me</label>
+            <label class="radio"><input type="radio" name="role"> Assign to a teammate</label>
+            <label class="radio is-disabled"><input type="radio" name="role" disabled> Unassigned (disabled)</label>
+          </div>
+
+          <div class="field">
+            <span class="field__label">Publish updates to status page</span>
+            <label class="toggle"><input type="checkbox" checked><span class="toggle__track"></span> Enabled</label>
+          </div>
+          <div class="field">
+            <span class="field__label">Auto-escalate after 15 min</span>
+            <label class="toggle"><input type="checkbox"><span class="toggle__track"></span> Disabled</label>
+          </div>
+          <div class="field">
+            <span class="field__label">Legacy webhook ingest</span>
+            <label class="toggle"><input type="checkbox" disabled><span class="toggle__track"></span> Disabled (locked)</label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================= BADGES ============================= -->
+    <section class="section" id="badges">
+      <div class="section__head">
+        <p class="section__eyebrow">Components</p>
+        <h2 class="section__title">Badges &amp; pills</h2>
+        <p class="section__desc">Severity and status badges are the most important recognition pattern in IncidentIQ — unmistakable at a glance.</p>
+      </div>
+
+      <div class="subblock">
+        <h3 class="subblock__title">Severity</h3>
+        <div class="row">
+          <span class="badge badge--sev1"><span class="badge__dot"></span>SEV1 · Critical</span>
+          <span class="badge badge--sev2"><span class="badge__dot"></span>SEV2 · High</span>
+          <span class="badge badge--sev3"><span class="badge__dot"></span>SEV3 · Moderate</span>
+          <span class="badge badge--sev4"><span class="badge__dot"></span>SEV4 · Minor</span>
+        </div>
+      </div>
+
+      <div class="subblock">
+        <h3 class="subblock__title">Status lifecycle</h3>
+        <div class="row">
+          <span class="badge badge--investigating badge--live"><span class="badge__dot"></span>Investigating</span>
+          <span class="badge badge--identified"><span class="badge__dot"></span>Identified</span>
+          <span class="badge badge--monitoring badge--live"><span class="badge__dot"></span>Monitoring</span>
+          <span class="badge badge--resolved"><span class="badge__dot"></span>Resolved</span>
+        </div>
+      </div>
+
+      <div class="subblock">
+        <h3 class="subblock__title">Generic semantic</h3>
+        <div class="row">
+          <span class="badge badge--success">Success</span>
+          <span class="badge badge--warning">Warning</span>
+          <span class="badge badge--danger">Danger</span>
+          <span class="badge badge--info">Info</span>
+          <span class="badge badge--neutral">Neutral</span>
+        </div>
+      </div>
+
+      <div class="subblock">
+        <h3 class="subblock__title">Roles</h3>
+        <div class="row">
+          <span class="badge badge--role">Org Admin</span>
+          <span class="badge badge--role">Responder</span>
+          <span class="badge badge--role">Viewer</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================= CARDS ============================= -->
+    <section class="section" id="cards">
+      <div class="section__head">
+        <p class="section__eyebrow">Components</p>
+        <h2 class="section__title">Cards</h2>
+        <p class="section__desc">Incident cards use a left accent stripe matching severity for instant scanning in dashboard grids.</p>
+      </div>
+
+      <div class="grid grid--3">
+        <div class="card card--sev1 card--interactive">
+          <div class="card__head">
+            <div>
+              <h3 class="card__title">Checkout 500 errors spiking</h3>
+              <div class="card__meta">payments-api · INC-1042</div>
+            </div>
+            <span class="badge badge--sev1">SEV1</span>
+          </div>
+          <div class="card__body">Error rate at 18%, up from 0.2% baseline. Customer checkout flow impacted org-wide.</div>
+          <div class="card__foot">
+            <span class="badge badge--investigating badge--live"><span class="badge__dot"></span>Investigating</span>
+            <span class="fs-xs text-tertiary">4 responders</span>
+          </div>
+        </div>
+
+        <div class="card card--sev2 card--interactive">
+          <div class="card__head">
+            <div>
+              <h3 class="card__title">Elevated auth latency</h3>
+              <div class="card__meta">auth-service · INC-1039</div>
+            </div>
+            <span class="badge badge--sev2">SEV2</span>
+          </div>
+          <div class="card__body">p95 login latency at 2.4s. Root cause traced to a connection pool exhaustion.</div>
+          <div class="card__foot">
+            <span class="badge badge--identified">Identified</span>
+            <span class="fs-xs text-tertiary">2 responders</span>
+          </div>
+        </div>
+
+        <div class="card card--sev4">
+          <div class="card__head">
+            <div>
+              <h3 class="card__title">Dashboard chart mislabeled</h3>
+              <div class="card__meta">web-frontend · INC-1031</div>
+            </div>
+            <span class="badge badge--sev4">SEV4</span>
+          </div>
+          <div class="card__body">Legend text truncated on narrow viewports. Cosmetic only, no customer impact.</div>
+          <div class="card__foot">
+            <span class="badge badge--resolved">Resolved</span>
+            <span class="fs-xs text-tertiary">Closed 2h ago</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================= TABLES ============================= -->
+    <section class="section" id="tables">
+      <div class="section__head">
+        <p class="section__eyebrow">Components</p>
+        <h2 class="section__title">Tables</h2>
+        <p class="section__desc">Dense, scannable rows for incident lists and task boards.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th>Incident</th><th>Service</th><th>Severity</th><th>Status</th><th>Commander</th><th>Opened</th><th class="num">Tasks</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Checkout 500 errors spiking</td>
+              <td class="text-mono fs-sm">payments-api</td>
+              <td><span class="badge badge--sev1">SEV1</span></td>
+              <td><span class="badge badge--investigating badge--live"><span class="badge__dot"></span>Investigating</span></td>
+              <td>Priya Nair</td>
+              <td class="fs-sm text-tertiary">12 min ago</td>
+              <td class="num">2 / 5</td>
+            </tr>
+            <tr>
+              <td>Elevated auth latency</td>
+              <td class="text-mono fs-sm">auth-service</td>
+              <td><span class="badge badge--sev2">SEV2</span></td>
+              <td><span class="badge badge--identified">Identified</span></td>
+              <td>Arjun Mehta</td>
+              <td class="fs-sm text-tertiary">41 min ago</td>
+              <td class="num">3 / 4</td>
+            </tr>
+            <tr>
+              <td>Cache layer flapping</td>
+              <td class="text-mono fs-sm">redis-cache</td>
+              <td><span class="badge badge--sev3">SEV3</span></td>
+              <td><span class="badge badge--monitoring badge--live"><span class="badge__dot"></span>Monitoring</span></td>
+              <td>Dana Shah</td>
+              <td class="fs-sm text-tertiary">2h ago</td>
+              <td class="num">4 / 4</td>
+            </tr>
+            <tr>
+              <td>Dashboard chart mislabeled</td>
+              <td class="text-mono fs-sm">web-frontend</td>
+              <td><span class="badge badge--sev4">SEV4</span></td>
+              <td><span class="badge badge--resolved">Resolved</span></td>
+              <td>Leo Fontaine</td>
+              <td class="fs-sm text-tertiary">Yesterday</td>
+              <td class="num">1 / 1</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============================= MODAL ============================= -->
+    <section class="section" id="modal">
+      <div class="section__head">
+        <p class="section__eyebrow">Components</p>
+        <h2 class="section__title">Modal / dialog</h2>
+        <p class="section__desc">Used for destructive confirmations and quick-create flows like declaring an incident.</p>
+      </div>
+      <button class="btn btn--primary" id="open-modal-btn" type="button">Open "Declare Incident" modal</button>
+
+      <div class="modal-overlay" id="modal-overlay">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+          <div class="modal__head">
+            <h3 class="modal__title" id="modal-title">Declare a new incident</h3>
+            <button class="modal__close" id="modal-close-btn" aria-label="Close">&times;</button>
+          </div>
+          <div class="modal__body">
+            <div class="field">
+              <label class="field__label">Title</label>
+              <input class="input" type="text" placeholder="Short, specific summary">
+            </div>
+            <div class="field">
+              <label class="field__label">Severity</label>
+              <select class="select">
+                <option>SEV1 — Critical</option>
+                <option>SEV2 — High</option>
+                <option>SEV3 — Moderate</option>
+                <option>SEV4 — Minor</option>
+              </select>
+            </div>
+            <p class="fs-xs text-tertiary" style="margin:0;">This will notify all org responders immediately and start a live timeline.</p>
+          </div>
+          <div class="modal__foot">
+            <button class="btn btn--ghost" id="modal-cancel-btn" type="button">Cancel</button>
+            <button class="btn btn--destructive" id="modal-confirm-btn" type="button">Declare incident</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================= TABS ============================= -->
+    <section class="section" id="tabs">
+      <div class="section__head">
+        <p class="section__eyebrow">Components</p>
+        <h2 class="section__title">Tabs</h2>
+        <p class="section__desc">Used on the incident detail page to switch between timeline, tasks and postmortem.</p>
+      </div>
+      <div class="component-demo">
+        <div class="tabs" id="demo-tabs">
+          <div class="tabs__list" role="tablist">
+            <button class="tabs__btn is-active" role="tab" data-tab="timeline">Timeline</button>
+            <button class="tabs__btn" role="tab" data-tab="tasks">Tasks</button>
+            <button class="tabs__btn" role="tab" data-tab="postmortem">Postmortem</button>
+          </div>
+          <div class="tabs__panel is-active" data-panel="timeline">
+            <p class="fs-sm text-secondary">Live, timestamped updates from responders — pushed via WebSocket to every connected client.</p>
+          </div>
+          <div class="tabs__panel" data-panel="tasks">
+            <p class="fs-sm text-secondary">Action items with an assignee, status (To Do / In Progress / Done) and optional due time.</p>
+          </div>
+          <div class="tabs__panel" data-panel="postmortem">
+            <p class="fs-sm text-secondary">Auto-drafted from the incident timeline once resolved — edited into summary, root cause, impact, and follow-ups.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================= NAV ============================= -->
+    <section class="section" id="nav">
+      <div class="section__head">
+        <p class="section__eyebrow">Patterns</p>
+        <h2 class="section__title">Navigation / sidebar</h2>
+        <p class="section__desc">Primary app shell navigation pattern used across the IncidentIQ console.</p>
+      </div>
+      <div class="nav-demo">
+        <nav class="sidebar">
+          <div class="navgroup">
+            <div class="navgroup__title">Workspace</div>
+            <a class="navlink is-active">Incidents <span class="navlink__badge badge badge--sev1">3</span></a>
+            <a class="navlink">Status page</a>
+            <a class="navlink">Tasks</a>
+            <a class="navlink">Postmortems</a>
+          </div>
+          <div class="navgroup">
+            <div class="navgroup__title">Organization</div>
+            <a class="navlink">Members</a>
+            <a class="navlink">Settings</a>
+          </div>
+        </nav>
+        <div class="nav-demo__content">
+          <h3 class="fs-lg" style="margin-bottom:4px;">Active incidents</h3>
+          <p class="fs-sm text-secondary">Sidebar highlights the current section and surfaces live counts via severity-colored badges.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================= ALERTS ============================= -->
+    <section class="section" id="alerts">
+      <div class="section__head">
+        <p class="section__eyebrow">Components</p>
+        <h2 class="section__title">Alerts, toasts &amp; banners</h2>
+        <p class="section__desc">Inline alerts for contextual messages, a banner for page-level active-incident notices, and toasts for transient confirmations.</p>
+      </div>
+
+      <div class="subblock">
+        <h3 class="subblock__title">Inline alerts</h3>
+        <div class="row row--start" style="flex-direction:column; align-items:stretch;">
+          <div class="alert alert--danger">
+            <span class="alert__icon">⛔</span>
+            <div><p class="alert__title">SEV1 incident declared</p><p class="alert__body">All responders have been paged. Join the incident channel immediately.</p></div>
+          </div>
+          <div class="alert alert--warning">
+            <span class="alert__icon">⚠️</span>
+            <div><p class="alert__title">Escalation threshold approaching</p><p class="alert__body">This incident has been open for 45 minutes without a status update.</p></div>
+          </div>
+          <div class="alert alert--success">
+            <span class="alert__icon">✅</span>
+            <div><p class="alert__title">Incident resolved</p><p class="alert__body">INC-1031 marked resolved and postmortem draft generated.</p></div>
+          </div>
+          <div class="alert alert--info">
+            <span class="alert__icon">ℹ️</span>
+            <div><p class="alert__title">Status page update published</p><p class="alert__body">Your last update is now visible to external stakeholders.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="subblock">
+        <h3 class="subblock__title">Banner</h3>
+        <div class="banner">
+          <span><strong>SEV1 active</strong> — Checkout 500 errors spiking is currently under investigation.</span>
+          <a href="#" class="btn btn--sm btn--secondary">View incident</a>
+        </div>
+      </div>
+
+      <div class="subblock">
+        <h3 class="subblock__title">Toast</h3>
+        <button class="btn btn--secondary" id="toast-trigger-btn" type="button">Trigger a toast notification</button>
+        <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ============================= AVATARS ============================= -->
+    <section class="section" id="avatars">
+      <div class="section__head">
+        <p class="section__eyebrow">Components</p>
+        <h2 class="section__title">Avatars</h2>
+        <p class="section__desc">Responder identity with online-status indicator, in multiple sizes, and a stacked group variant.</p>
+      </div>
+      <div class="row">
+        <span class="avatar avatar--sm">PN</span>
+        <span class="avatar">AM<span class="avatar__status"></span></span>
+        <span class="avatar">DS<span class="avatar__status avatar__status--away"></span></span>
+        <span class="avatar avatar--lg">LF<span class="avatar__status avatar__status--offline"></span></span>
+        <div class="avatar-stack">
+          <span class="avatar">PN</span>
+          <span class="avatar">AM</span>
+          <span class="avatar">DS</span>
+          <span class="avatar" style="background:var(--neutral-700);">+3</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================= TOOLTIPS ============================= -->
+    <section class="section" id="tooltips">
+      <div class="section__head">
+        <p class="section__eyebrow">Components</p>
+        <h2 class="section__title">Tooltips</h2>
+        <p class="section__desc">Hover or focus to reveal supplementary context without cluttering the UI.</p>
+      </div>
+      <div class="row">
+        <span class="tooltip" data-tooltip="Marks this update visible on the public status page"><button class="btn btn--secondary btn--sm">Publish to status page</button></span>
+        <span class="tooltip" data-tooltip="Only Org Admins can change severity after resolution"><button class="btn btn--icon btn--secondary" aria-label="Info">i</button></span>
+        <span class="tooltip" data-tooltip="Incident Commander: Priya Nair"><span class="avatar avatar--sm">PN</span></span>
+      </div>
+    </section>
+
+    <!-- ============================= EMPTY STATES ============================= -->
+    <section class="section" id="empty">
+      <div class="section__head">
+        <p class="section__eyebrow">Patterns</p>
+        <h2 class="section__title">Empty states</h2>
+        <p class="section__desc">Reassuring, low-anxiety messaging — an empty incident list is good news for an ops tool.</p>
+      </div>
+      <div class="empty-state">
+        <div class="empty-state__icon">✓</div>
+        <p class="empty-state__title">No active incidents</p>
+        <p class="empty-state__body">Everything is running smoothly. New incidents declared by your team will show up here in real time.</p>
+        <button class="btn btn--primary btn--sm">+ Declare incident</button>
+      </div>
+    </section>
+
+    <!-- ============================= TIMELINE ============================= -->
+    <section class="section" id="timeline">
+      <div class="section__head">
+        <p class="section__eyebrow">Patterns</p>
+        <h2 class="section__title">Timeline / activity feed</h2>
+        <p class="section__desc">The chronological record at the heart of every incident — status changes, responder actions and posted updates, pushed live via WebSocket.</p>
+      </div>
+      <div class="component-demo">
+        <div class="timeline">
+          <div class="timeline-item timeline-item--sev1">
+            <div class="timeline-item__dot"></div>
+            <div class="timeline-item__head">
+              <span class="timeline-item__actor">Priya Nair</span>
+              <span class="badge badge--sev1" style="height:20px;">SEV1 declared</span>
+              <span class="timeline-item__time">09:42:11</span>
+            </div>
+            <div class="timeline-item__body">Declared incident "Checkout 500 errors spiking" on payments-api. Investigating now.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-item__dot"></div>
+            <div class="timeline-item__head">
+              <span class="timeline-item__actor">Arjun Mehta</span>
+              <span class="badge badge--neutral" style="height:20px;">joined as responder</span>
+              <span class="timeline-item__time">09:43:02</span>
+            </div>
+            <div class="timeline-item__body">Pulled database connection metrics — seeing pool saturation on payments-db-primary.</div>
+          </div>
+          <div class="timeline-item timeline-item--identified">
+            <div class="timeline-item__dot"></div>
+            <div class="timeline-item__head">
+              <span class="timeline-item__actor">Arjun Mehta</span>
+              <span class="badge badge--identified" style="height:20px;">Status → Identified</span>
+              <span class="timeline-item__time">09:51:47</span>
+            </div>
+            <div class="timeline-item__body timeline-item__body--public">Root cause identified: a connection leak in the checkout service after a recent deploy. Rolling back now. <span class="fs-xs text-tertiary">· published to status page</span></div>
+          </div>
+          <div class="timeline-item timeline-item--monitoring">
+            <div class="timeline-item__dot"></div>
+            <div class="timeline-item__head">
+              <span class="timeline-item__actor">Priya Nair</span>
+              <span class="badge badge--monitoring badge--live" style="height:20px;"><span class="badge__dot"></span>Status → Monitoring</span>
+              <span class="timeline-item__time">09:58:30</span>
+            </div>
+            <div class="timeline-item__body timeline-item__body--public">Rollback deployed. Error rate back to baseline. Monitoring for 30 minutes before resolving. <span class="fs-xs text-tertiary">· published to status page</span></div>
+          </div>
+          <div class="timeline-item timeline-item--resolved">
+            <div class="timeline-item__dot"></div>
+            <div class="timeline-item__head">
+              <span class="timeline-item__actor">Priya Nair</span>
+              <span class="badge badge--resolved" style="height:20px;">Status → Resolved</span>
+              <span class="timeline-item__time">10:29:15</span>
+            </div>
+            <div class="timeline-item__body timeline-item__body--public">No recurrence observed. Closing incident. Postmortem draft generated automatically. <span class="fs-xs text-tertiary">· published to status page</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================= ELEVATION ============================= -->
+    <section class="section" id="elevation">
+      <div class="section__head">
+        <p class="section__eyebrow">Foundations</p>
+        <h2 class="section__title">Spacing &amp; elevation</h2>
+        <p class="section__desc">A 4px base spacing scale and five elevation levels for layering surfaces.</p>
+      </div>
+
+      <div class="subblock">
+        <h3 class="subblock__title">Spacing scale</h3>
+        <div class="row row--start" style="align-items:flex-end;">
+          <div style="text-align:center;"><div style="width:var(--space-1);height:var(--space-1);background:var(--brand);margin:0 auto 6px;"></div><span class="fs-xs text-tertiary">4</span></div>
+          <div style="text-align:center;"><div style="width:var(--space-2);height:var(--space-2);background:var(--brand);margin:0 auto 6px;"></div><span class="fs-xs text-tertiary">8</span></div>
+          <div style="text-align:center;"><div style="width:var(--space-3);height:var(--space-3);background:var(--brand);margin:0 auto 6px;"></div><span class="fs-xs text-tertiary">12</span></div>
+          <div style="text-align:center;"><div style="width:var(--space-4);height:var(--space-4);background:var(--brand);margin:0 auto 6px;"></div><span class="fs-xs text-tertiary">16</span></div>
+          <div style="text-align:center;"><div style="width:var(--space-6);height:var(--space-6);background:var(--brand);margin:0 auto 6px;"></div><span class="fs-xs text-tertiary">24</span></div>
+          <div style="text-align:center;"><div style="width:var(--space-8);height:var(--space-8);background:var(--brand);margin:0 auto 6px;"></div><span class="fs-xs text-tertiary">32</span></div>
+          <div style="text-align:center;"><div style="width:var(--space-12);height:var(--space-12);background:var(--brand);margin:0 auto 6px;"></div><span class="fs-xs text-tertiary">48</span></div>
+        </div>
+      </div>
+
+      <div class="subblock">
+        <h3 class="subblock__title">Elevation</h3>
+        <div class="grid grid--4">
+          <div class="elev-sample" style="box-shadow:var(--shadow-xs);">shadow-xs</div>
+          <div class="elev-sample" style="box-shadow:var(--shadow-sm);">shadow-sm</div>
+          <div class="elev-sample" style="box-shadow:var(--shadow-md);">shadow-md</div>
+          <div class="elev-sample" style="box-shadow:var(--shadow-lg);">shadow-lg</div>
+        </div>
+      </div>
+    </section>
+
+    <p class="footer-note">IncidentIQ Design System · Built with Inter &amp; CSS custom properties · <span class="kbd">styles.css</span> is reusable across all mockup pages.</p>
+
+  </main>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

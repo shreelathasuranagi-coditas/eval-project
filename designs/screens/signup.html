@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign up — IncidentIQ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../design-system/styles.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-card__brand">
+      <span class="auth-card__logo">iQ</span> IncidentIQ
+    </div>
+
+    <div class="auth-card__steps">
+      <span class="auth-step-dot is-active" id="dot-1"></span>
+      <span class="auth-step-dot" id="dot-2"></span>
+    </div>
+
+    <!-- STEP 1: account -->
+    <div id="step-account">
+      <h1 class="auth-card__title">Create your account</h1>
+      <p class="auth-card__subtitle">Email/password only — no social login, no SSO.</p>
+
+      <div class="alert alert--danger" id="signup-error" style="display:none; margin-bottom:16px;">
+        <span class="alert__icon">⛔</span>
+        <div><p class="alert__title">An account with this email already exists</p><p class="alert__body">Try logging in instead, or use a different email.</p></div>
+      </div>
+
+      <form id="account-form" novalidate>
+        <div class="field" id="field-email">
+          <label class="field__label" for="su-email">Email</label>
+          <input class="input" type="email" id="su-email" placeholder="you@company.com">
+          <span class="field__hint" id="email-hint" style="display:none; color:var(--danger-500);">Email is required.</span>
+        </div>
+        <div class="field" id="field-password">
+          <label class="field__label" for="su-password">Password</label>
+          <div class="input-with-icon">
+            <input class="input" type="password" id="su-password" placeholder="At least 8 characters">
+            <button type="button" class="input-icon-btn" id="toggle-password">Show</button>
+          </div>
+          <span class="field__hint">Use 8+ characters with a mix of letters and numbers.</span>
+        </div>
+        <button class="btn btn--primary" type="submit" id="signup-submit" style="width:100%; margin-top:8px;">Create account</button>
+      </form>
+
+      <p class="auth-card__footer">Already have an account? <a href="login.html">Log in</a></p>
+      <p class="fs-xs text-tertiary" style="text-align:center; margin-top:14px;">Demo tip: try <code class="kbd">taken@acme.io</code> to preview the duplicate-email error.</p>
+    </div>
+
+    <!-- STEP 2: create org -->
+    <div id="step-org" style="display:none;">
+      <h1 class="auth-card__title">Create your organization</h1>
+      <p class="auth-card__subtitle">You'll be the Org Admin. Data for each organization is fully isolated.</p>
+
+      <form id="org-form" novalidate>
+        <div class="field" id="field-orgname">
+          <label class="field__label" for="org-name">Organization name</label>
+          <input class="input" type="text" id="org-name" placeholder="e.g. Acme Corp">
+        </div>
+        <button class="btn btn--primary" type="submit" id="org-submit" style="width:100%; margin-top:8px;">Create organization</button>
+      </form>
+      <p class="fs-xs text-tertiary" style="text-align:center; margin-top:14px;">Joining an existing org instead? Ask an Org Admin to invite you from Organization Settings — there's no self-serve join-by-code flow.</p>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+<script src="../design-system/script.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+  (function () {
+    var accountForm = document.getElementById("account-form");
+    var orgForm = document.getElementById("org-form");
+    var stepAccount = document.getElementById("step-account");
+    var stepOrg = document.getElementById("step-org");
+    var dot1 = document.getElementById("dot-1");
+    var dot2 = document.getElementById("dot-2");
+    var errorAlert = document.getElementById("signup-error");
+    var emailHint = document.getElementById("email-hint");
+
+    accountForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      errorAlert.style.display = "none";
+      emailHint.style.display = "none";
+      document.getElementById("field-email").classList.remove("is-error");
+      document.getElementById("field-password").classList.remove("is-error");
+
+      var email = document.getElementById("su-email").value.trim();
+      var password = document.getElementById("su-password").value;
+      var valid = true;
+      if (!email) { document.getElementById("field-email").classList.add("is-error"); emailHint.style.display = "block"; valid = false; }
+      if (!password) { document.getElementById("field-password").classList.add("is-error"); valid = false; }
+      if (!valid) return;
+
+      if (email.toLowerCase() === "taken@acme.io") {
+        errorAlert.style.display = "flex";
+        return;
+      }
+
+      var btn = document.getElementById("signup-submit");
+      var original = btn.innerHTML;
+      btn.innerHTML = '<span class="spinner"></span>Creating account…';
+      btn.disabled = true;
+
+      setTimeout(function () {
+        btn.innerHTML = original;
+        btn.disabled = false;
+        window.IIQApp.showToast({ type: "success", title: "Account created", body: "You're logged in — let's set up your organization." });
+        stepAccount.style.display = "none";
+        stepOrg.style.display = "block";
+        dot1.classList.remove("is-active");
+        dot2.classList.add("is-active");
+      }, 900);
+    });
+
+    document.getElementById("toggle-password").addEventListener("click", function () {
+      var input = document.getElementById("su-password");
+      var isPw = input.type === "password";
+      input.type = isPw ? "text" : "password";
+      this.textContent = isPw ? "Hide" : "Show";
+    });
+
+    orgForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      document.getElementById("field-orgname").classList.remove("is-error");
+      var name = document.getElementById("org-name").value.trim();
+      if (!name) { document.getElementById("field-orgname").classList.add("is-error"); return; }
+
+      var btn = document.getElementById("org-submit");
+      var original = btn.innerHTML;
+      btn.innerHTML = '<span class="spinner"></span>Creating organization…';
+      btn.disabled = true;
+
+      setTimeout(function () {
+        try {
+          localStorage.setItem("iiq-demo-role", "org_admin");
+          localStorage.setItem("iiq-demo-org", "acme");
+        } catch (err) {}
+        window.IIQApp.showToast({ type: "success", title: "Organization created", body: "\"" + name + "\" is ready. You're its Org Admin." });
+        setTimeout(function () { window.location.href = "dashboard.html"; }, 500);
+      }, 900);
+    });
+  })();
+</script>
+</body>
+</html>
