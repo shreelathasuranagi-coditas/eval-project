@@ -7,11 +7,13 @@ import { RequireRole } from "@/components/require-role";
 import { SessionExpiredModal } from "@/components/session-expired-modal";
 import { useAuth } from "@/context/AuthContext";
 import DashboardPage from "@/routes/dashboard";
+import IncidentDetailPage from "@/routes/incidents/detail";
 import LoginPage from "@/routes/login";
 import OrgSelectorPage from "@/routes/org-selector";
 import CreateOrganizationPage from "@/routes/orgs/new";
 import MembersSettingsPage from "@/routes/orgs/settings/members";
 import SignupPage from "@/routes/signup";
+import PublicStatusPage from "@/routes/status/public";
 
 /**
  * Catch-all route: unauthenticated visitors still get redirected to
@@ -42,6 +44,11 @@ export default function App() {
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/login" element={<LoginPage />} />
 
+        {/* Incident Timeline & Communication module: public, unauthenticated
+            status page — deliberately outside RequireAuth/RequireActiveOrg
+            (TLC-20/26). No app shell/nav, reachable with zero session. */}
+        <Route path="/status/:orgSlug" element={<PublicStatusPage />} />
+
         <Route
           path="/org-selector"
           element={
@@ -64,6 +71,16 @@ export default function App() {
             <RequireAuth>
               <RequireActiveOrg>
                 <DashboardPage />
+              </RequireActiveOrg>
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/orgs/:orgId/incidents/:incidentId"
+          element={
+            <RequireAuth>
+              <RequireActiveOrg>
+                <IncidentDetailPage />
               </RequireActiveOrg>
             </RequireAuth>
           }

@@ -10,6 +10,7 @@ import {
 
 import * as authApi from "@/lib/auth-api";
 import { ApiError, setAccessToken, setUnauthorizedHandler } from "@/lib/api-client";
+import { registerWebSocketAuthRejectedHandler } from "@/lib/websocket-auth";
 import type { MeResponse, User } from "@/lib/types";
 
 export type AuthStatus = "loading" | "authenticated" | "unauthenticated";
@@ -60,7 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // returnTo); if we were never authenticated, there's nothing to preserve —
   // the RequireAuth guard handles the redirect-to-/login case instead.
   useEffect(() => {
-    setUnauthorizedHandler(() => {
+    const handleUnauthorized = () => {
       setStatus((current) => {
         if (current === "authenticated") {
           setReturnTo(window.location.pathname + window.location.search);
@@ -72,8 +73,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
         return current;
       });
-    });
-    return () => setUnauthorizedHandler(null);
+    };
+    setUnauthorizedHandler(handleUnauthorized);
+    // A rejected/closed-with-4403 WebSocket handshake is this module's
+    // equivalent of a REST 401 — surface the same Session-Expired modal
+    // (websocket-auth.ts docstring) instead of a silent connection failure.
+    registerWebSocketAuthRejectedHandler(handleUnauthorized);
+    return () => {
+      setUnauthorizedHandler(null);
+      registerWebSocketAuthRejectedHandler(null);
+    };
   }, []);
 
   const signup = useCallback(

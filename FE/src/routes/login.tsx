@@ -12,6 +12,10 @@ import { useAuth } from "@/context/AuthContext";
 import { ApiError } from "@/lib/api-client";
 import { resolvePostAuthRoute } from "@/lib/post-auth-redirect";
 
+function isValidEmail(value: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+}
+
 type LoginErrorKind = "credentials" | "server" | null;
 
 export default function LoginPage() {
@@ -33,6 +37,7 @@ export default function LoginPage() {
 
     const errors: typeof fieldErrors = {};
     if (!email.trim()) errors.email = "Email is required.";
+    else if (!isValidEmail(email.trim())) errors.email = "Enter a valid email address.";
     if (!password) errors.password = "Password is required.";
     setFieldErrors(errors);
     if (Object.keys(errors).length > 0) return;
@@ -42,7 +47,7 @@ export default function LoginPage() {
       const me = await login(email.trim(), password);
       navigate(returnTo ?? resolvePostAuthRoute(me), { replace: true });
     } catch (err) {
-      if (err instanceof ApiError && err.status === 401) {
+      if (err instanceof ApiError && (err.status === 401 || err.status === 422)) {
         setErrorKind("credentials");
       } else {
         // 5xx / network failure — kept visually and textually distinct from

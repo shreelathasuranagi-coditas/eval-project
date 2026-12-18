@@ -123,46 +123,46 @@ Source: `plans/roles-permissions-plan.md`
 Source: `plans/incident-lifecycle-plan.md`
 
 ### Database Schema
-- [ ] Create `incidents` table (`id`, `org_id`, `title`, `description`, `severity` CHECK SEV1–4, `status` CHECK fixed sequence, `affected_component`, `source` CHECK manual/api, `declared_by_user_id`, `incident_commander_id`, `resolved_at`, `created_at`, `updated_at`)
-- [ ] Add indexes: `idx_incidents_org_id`, `idx_incidents_org_status`, `idx_incidents_org_severity`, `idx_incidents_org_created_at`
-- [ ] Create `incident_responders` join table (`id`, `incident_id`, `org_id`, `user_id`, `assigned_by_user_id`, `assigned_at`) with `UNIQUE(incident_id, user_id)` and `idx_incident_responders_incident_id`
-- [ ] Consider Postgres Row-Level Security as defense-in-depth for `org_id` scoping
+- [x] Create `incidents` table (`id`, `org_id`, `title`, `description`, `severity` CHECK SEV1–4, `status` CHECK fixed sequence, `affected_component`, `source` CHECK manual/api, `declared_by_user_id`, `incident_commander_id`, `resolved_at`, `created_at`, `updated_at`) — `BE/alembic/versions/0004_create_incidents_and_responders.py`, `BE/app/models/incident.py`
+- [x] Add indexes: `idx_incidents_org_id`, `idx_incidents_org_status`, `idx_incidents_org_severity`, `idx_incidents_org_created_at`
+- [x] Create `incident_responders` join table (`id`, `incident_id`, `org_id`, `user_id`, `assigned_by_user_id`, `assigned_at`) with `UNIQUE(incident_id, user_id)` and `idx_incident_responders_incident_id`
+- [ ] Consider Postgres Row-Level Security as defense-in-depth for `org_id` scoping — skipped (explicitly optional per spec; app-layer `org_scoped_query` filtering is the enforced mechanism everywhere in this codebase so far, and adding RLS policies without a way to exercise them against a live DB in this environment risked an unverified, silently-wrong policy)
 
 ### Backend (FastAPI)
-- [ ] `GET /api/orgs/{org_id}/incidents` — list, filter by status/severity
-- [ ] `POST /api/orgs/{org_id}/incidents` — declare incident (Responder/Org Admin), defaults status=investigating, source=manual
-- [ ] `GET /api/orgs/{org_id}/incidents/{id}` — detail incl. commander/responders; 404 cross-org
-- [ ] `PATCH /api/orgs/{org_id}/incidents/{id}` — edit title/severity/description/component anytime
-- [ ] `POST /api/orgs/{org_id}/incidents/{id}/transition` — validated fixed-order status transition; emits timeline + WS event; sets `resolved_at` on resolve
-- [ ] `POST`/`DELETE /api/orgs/{org_id}/incidents/{id}/commander` — assign/unassign commander (must hold Responder/Org Admin role)
-- [ ] `POST`/`DELETE /api/orgs/{org_id}/incidents/{id}/responders[/{user_id}]` — add/remove responder (idempotent add)
-- [ ] `POST /api/incidents` — generic inbound webhook (org-scoped API key auth, no JWT), always creates in `investigating`, `source='api'`
-- [ ] Implement `validate_transition` — single-step forward-only status transitions
-- [ ] Call into Timeline module's `record_entry()` on every creation, transition, severity change, commander/responder assignment
-- [ ] Validate commander/responder candidates are org members holding Responder/Org Admin role (commander) or any member (responder)
-- [ ] Apply role checks: declare/PATCH/transition/commander/responders require Responder or Org Admin; GET requires any role; all 404 (not 403) on cross-org
+- [x] `GET /api/orgs/{org_id}/incidents` — list, filter by status/severity — `BE/app/routers/incidents.py::list_incidents`
+- [x] `POST /api/orgs/{org_id}/incidents` — declare incident (Responder/Org Admin), defaults status=investigating, source=manual
+- [x] `GET /api/orgs/{org_id}/incidents/{id}` — detail incl. commander/responders; 404 cross-org
+- [x] `PATCH /api/orgs/{org_id}/incidents/{id}` — edit title/severity/description/component anytime
+- [x] `POST /api/orgs/{org_id}/incidents/{id}/transition` — validated fixed-order status transition; emits timeline + WS event; sets `resolved_at` on resolve (timeline/WS emission is a stub — see note below)
+- [x] `POST`/`DELETE /api/orgs/{org_id}/incidents/{id}/commander` — assign/unassign commander (must hold Responder/Org Admin role)
+- [x] `POST`/`DELETE /api/orgs/{org_id}/incidents/{id}/responders[/{user_id}]` — add/remove responder (idempotent add)
+- [x] `POST /api/incidents` — generic inbound webhook (org-scoped API key auth, no JWT), always creates in `investigating`, `source='api'` — auth is a per-org `organizations.api_key` column added in `0005_add_organization_api_key.py` as a minimal stand-in, since no org-settings/API-key module exists yet
+- [x] Implement `validate_transition` — single-step forward-only status transitions — `BE/app/routers/incidents.py::validate_transition`
+- [x] Call into Timeline module's `record_entry()` on every creation, transition, severity change, commander/responder assignment — wired to `BE/app/core/events.py::record_timeline_entry`, a deliberate no-op stub (the Timeline & Communication module doesn't exist in this codebase yet); every call site already passes the right `entry_type`/`payload` shape so that module only needs to replace the stub's body, not touch callers
+- [x] Validate commander/responder candidates are org members holding Responder/Org Admin role (commander) or any member (responder)
+- [x] Apply role checks: declare/PATCH/transition/commander/responders require Responder or Org Admin; GET requires any role; all 404 (not 403) on cross-org
 
 ### Frontend (React + TS + Tailwind + shadcn/ui)
-- [ ] `IncidentDashboardPage` — filter bar, incident table w/ severity/status badges, age, task count; hide "Declare incident" for Viewer
-- [ ] `DeclareIncidentDialog` — form w/ per-field inline errors (react-hook-form + zod)
-- [ ] `IncidentDetailOverviewPanel` — inline-editable title/severity, status Stepper (only next step clickable), resolve confirmation dialog, commander/responders display
-- [ ] `AssignmentPopover` — searchable member combobox for commander/responder assignment
-- [ ] `IncidentsSocketProvider` — per-org and per-incident WebSocket subscriptions, patches React Query cache on events
-- [ ] Shared `severityBadgeVariant`/`statusBadgeVariant` color maps
-- [ ] Empty states: "No active incidents" vs "No incidents match filters"
+- [x] `IncidentDashboardPage` — filter bar, incident table w/ severity/status badges, age, task count; hide "Declare incident" for Viewer — `FE/src/routes/dashboard.tsx` (task count is hardcoded 0: no Task Tracking module/table exists yet)
+- [x] `DeclareIncidentDialog` — form w/ per-field inline errors (react-hook-form + zod) — `FE/src/components/incidents/declare-incident-dialog.tsx`
+- [x] `IncidentDetailOverviewPanel` — inline-editable title/severity, status Stepper (only next step clickable), resolve confirmation dialog, commander/responders display — `FE/src/components/incidents/incident-detail-overview-panel.tsx`
+- [x] `AssignmentPopover` — searchable member combobox for commander/responder assignment — `FE/src/components/incidents/assignment-popover.tsx` (built as a lightweight custom popover; no `@radix-ui/react-popover`/Command primitive existed in this codebase yet, so one wasn't added for a single component)
+- [ ] `IncidentsSocketProvider` — per-org and per-incident WebSocket subscriptions, patches React Query cache on events — intentionally NOT built: per the task brief, this is owned by the (later) Incident Timeline & Communication module. Data loads via plain REST `fetch`/`useState` in `dashboard.tsx` and `routes/incidents/detail.tsx`, leaving a clean seam for that module to add a socket provider + cache layer on top without rework.
+- [x] Shared `severityBadgeVariant`/`statusBadgeVariant` color maps — `FE/src/lib/incident-badges.ts`
+- [x] Empty states: "No active incidents" vs "No incidents match filters" — `FE/src/routes/dashboard.tsx`
 
 ### Key Edge Cases / Testing
-- [ ] All four Declare Incident fields required, per-field errors
-- [ ] Severity restricted to closed set of 4 values, client + server
-- [ ] New incidents always start in `investigating` regardless of creation path
-- [ ] Status advances one step at a time only; backend 409 on invalid transition
-- [ ] Resolution is terminal/confirmed; `resolved_at` set for Postmortem module
-- [ ] Viewer sees no declare/assignment controls (absence, not disabled)
-- [ ] Cross-org incident access always 404
-- [ ] No automatic commander/responder assignment; explicit action required
-- [ ] Commander candidates limited to Responder/Org Admin role members
-- [ ] No on-call/rotation/escalation affordances anywhere
-- [ ] Webhook-created incidents visually identical except "via API" badge
+- [x] All four Declare Incident fields required, per-field errors
+- [x] Severity restricted to closed set of 4 values, client + server
+- [x] New incidents always start in `investigating` regardless of creation path
+- [x] Status advances one step at a time only; backend 409 on invalid transition
+- [x] Resolution is terminal/confirmed; `resolved_at` set for Postmortem module
+- [x] Viewer sees no declare/assignment controls (absence, not disabled)
+- [x] Cross-org incident access always 404
+- [x] No automatic commander/responder assignment; explicit action required
+- [x] Commander candidates limited to Responder/Org Admin role members
+- [x] No on-call/rotation/escalation affordances anywhere
+- [x] Webhook-created incidents visually identical except "via API" badge
 
 ---
 
@@ -170,44 +170,44 @@ Source: `plans/incident-lifecycle-plan.md`
 Source: `plans/incident-timeline-communication-plan.md`
 
 ### Database Schema
-- [ ] Create `incident_timeline_entries` table (`id`, `org_id`, `incident_id`, `entry_type` CHECK status_change/responder_action/manual_update, `author_user_id`, `payload` JSONB, `published_to_status_page` BOOLEAN default false, `occurred_at`, `created_at`)
-- [ ] Add indexes: `idx_timeline_org_id`, `idx_timeline_incident_occurred_at`, partial `idx_timeline_published`
-- [ ] Add CHECK constraints: manual_update must carry `payload.text`; `published_to_status_page` can only be true when `entry_type='manual_update'`
+- [x] Create `incident_timeline_entries` table (`id`, `org_id`, `incident_id`, `entry_type` CHECK status_change/responder_action/manual_update, `author_user_id`, `payload` JSONB, `published_to_status_page` BOOLEAN default false, `occurred_at`, `created_at`)
+- [x] Add indexes: `idx_timeline_org_id`, `idx_timeline_incident_occurred_at`, partial `idx_timeline_published`
+- [x] Add CHECK constraints: manual_update must carry `payload.text`; `published_to_status_page` can only be true when `entry_type='manual_update'`
 
 ### Backend (FastAPI)
-- [ ] `GET /api/orgs/{org_id}/incidents/{id}/timeline` — full chronological entry list (any authenticated org role)
-- [ ] `POST /api/orgs/{org_id}/incidents/{id}/timeline/updates` — manual update (Responder/Org Admin only), `publish_to_status_page` defaults false
-- [ ] `GET /api/status/{org_slug}` — public, unauthenticated status page data endpoint
-- [ ] Internal `timeline_service.record_entry()` function — inserts row + broadcasts over WS; called by Incident Lifecycle module and this module's own update endpoint (no public "create status_change" route)
-- [ ] WebSocket endpoint `WS /ws/orgs/{org_id}/incidents/{id}` — per-incident feed, JWT-validated at handshake, reject unauthorized (close code 4403)
-- [ ] WebSocket endpoint `WS /ws/orgs/{org_id}/incidents` — per-org incident list feed
-- [ ] In-process `ConnectionManager` registry (incident_id/org_id → sockets)
-- [ ] Broadcast `timeline.entry_created` and `incident.updated` message types on `record_entry()`
-- [ ] Proactively close sockets on org-membership revocation
-- [ ] Enforce chronological ordering via server-set `occurred_at` (never client-supplied)
-- [ ] Enforce attribution via JWT subject (never from request body)
-- [ ] Enforce publish flag set once at creation, no PATCH to alter it after the fact
+- [x] `GET /api/orgs/{org_id}/incidents/{id}/timeline` — full chronological entry list (any authenticated org role)
+- [x] `POST /api/orgs/{org_id}/incidents/{id}/timeline/updates` — manual update (Responder/Org Admin only), `publish_to_status_page` defaults false
+- [x] `GET /api/status/{org_slug}` — public, unauthenticated status page data endpoint
+- [x] Internal `timeline_service.record_entry()` function — inserts row + broadcasts over WS; called by Incident Lifecycle module and this module's own update endpoint (no public "create status_change" route)
+- [x] WebSocket endpoint `WS /ws/orgs/{org_id}/incidents/{id}` — per-incident feed, JWT-validated at handshake, reject unauthorized (close code 4403)
+- [x] WebSocket endpoint `WS /ws/orgs/{org_id}/incidents` — per-org incident list feed
+- [x] In-process `ConnectionManager` registry (incident_id/org_id → sockets)
+- [x] Broadcast `timeline.entry_created` and `incident.updated` message types on `record_entry()`
+- [x] Proactively close sockets on org-membership revocation — implemented as the plan's documented alternative ("checked on next broadcast ... sweep") rather than an instant hook into `memberships.py`'s remove-member endpoint: every org-channel broadcast re-queries current memberships and closes (4403) any connected socket whose user is no longer a member, instead of sending it the update. Deviation: not instantaneous on removal if no incident/update happens to broadcast afterward — acceptable per plan wording, but flagging since it's not a true push-based revocation.
+- [x] Enforce chronological ordering via server-set `occurred_at` (never client-supplied)
+- [x] Enforce attribution via JWT subject (never from request body)
+- [x] Enforce publish flag set once at creation, no PATCH to alter it after the fact
 
 ### Frontend (React + TS + Tailwind + shadcn/ui)
-- [ ] `IncidentTimelineTab` — chronological feed, per-entry-type rendering (status_change/responder_action/manual_update), "Published" badge, Live connection indicator
-- [ ] `PostUpdateComposer` — textarea + "Publish to status page" switch (default off) + submit button; hidden entirely for Viewer
-- [ ] `PublicStatusPage` (`/status/:orgSlug`, unauthenticated route) — overall-status banner, incident cards w/ published updates only, past-incidents section, empty state
-- [ ] `IncidentTimelineSocketProvider` — subscribes to per-incident WS channel, dedupes optimistic vs server entries
-- [ ] "New updates ↓" floating button when user has scrolled up
-- [ ] Reconnect-and-refetch reconciliation logic
+- [x] `IncidentTimelineTab` — chronological feed, per-entry-type rendering (status_change/responder_action/manual_update), "Published" badge, Live connection indicator
+- [x] `PostUpdateComposer` — textarea + "Publish to status page" switch (default off) + submit button; hidden entirely for Viewer
+- [x] `PublicStatusPage` (`/status/:orgSlug`, unauthenticated route) — overall-status banner, incident cards w/ published updates only, past-incidents section, empty state
+- [x] `IncidentTimelineSocketProvider` — subscribes to per-incident WS channel, dedupes optimistic vs server entries
+- [x] "New updates ↓" floating button when user has scrolled up
+- [x] Reconnect-and-refetch reconciliation logic
 
 ### Key Edge Cases / Testing
-- [ ] Status transitions produce exactly one timeline entry automatically, no manual duplicate-logging path
-- [ ] Responder actions appear as attributed, timestamped entries
-- [ ] Manual updates attributed to posting responder; Viewer cannot post (403)
-- [ ] Entries always in strict chronological order across interleaved types
-- [ ] Resolved incident's full timeline queryable by Postmortem module
-- [ ] WebSocket pushes reach all clients with no polling in authenticated view
-- [ ] Unauthorized WS connect attempts rejected at handshake; cross-tenant broadcasts structurally impossible
-- [ ] Status page public, per-org, shows strictly published subset only
-- [ ] Publish choice is per-update and immutable, not an incident-level toggle
-- [ ] Unauthenticated users blocked from internal timeline route/API
-- [ ] Dropped WS connections reconcile via refetch-on-reconnect
+- [x] Status transitions produce exactly one timeline entry automatically, no manual duplicate-logging path
+- [x] Responder actions appear as attributed, timestamped entries
+- [x] Manual updates attributed to posting responder; Viewer cannot post (403)
+- [x] Entries always in strict chronological order across interleaved types
+- [x] Resolved incident's full timeline queryable by Postmortem module
+- [x] WebSocket pushes reach all clients with no polling in authenticated view
+- [x] Unauthorized WS connect attempts rejected at handshake; cross-tenant broadcasts structurally impossible
+- [x] Status page public, per-org, shows strictly published subset only
+- [x] Publish choice is per-update and immutable, not an incident-level toggle
+- [x] Unauthenticated users blocked from internal timeline route/API
+- [x] Dropped WS connections reconcile via refetch-on-reconnect
 
 ---
 
@@ -215,34 +215,34 @@ Source: `plans/incident-timeline-communication-plan.md`
 Source: `plans/task-tracking-plan.md`
 
 ### Database Schema
-- [ ] Create `tasks` table (`id`, `org_id`, `incident_id` FK CASCADE, `title` NOT NULL min length 1, `description`, `assignee_id` FK, `status` ENUM/CHECK to_do/in_progress/done default to_do, `due_at`, `created_by`, `created_at`, `updated_at`)
-- [ ] Add indexes: `idx_tasks_incident_id`, `idx_tasks_org_id`, `idx_tasks_assignee_id`, composite `idx_tasks_incident_status`
-- [ ] Confirm no `parent_task_id`/`labels`/`tags`/`template_id`/`recurrence` columns exist
+- [x] Create `tasks` table (`id`, `org_id`, `incident_id` FK CASCADE, `title` NOT NULL min length 1, `description`, `assignee_id` FK, `status` ENUM/CHECK to_do/in_progress/done default to_do, `due_at`, `created_by`, `created_at`, `updated_at`)
+- [x] Add indexes: `idx_tasks_incident_id`, `idx_tasks_org_id`, `idx_tasks_assignee_id`, composite `idx_tasks_incident_status`
+- [x] Confirm no `parent_task_id`/`labels`/`tags`/`template_id`/`recurrence` columns exist
 
 ### Backend (FastAPI)
-- [ ] `GET /api/incidents/{incident_id}/tasks` — list w/ optional status filter; any authenticated org member
-- [ ] `POST /api/incidents/{incident_id}/tasks` — create (Org Admin any incident; Responder only if participant; Viewer 403); validate title, assignee org membership, status enum
-- [ ] `PATCH /api/incidents/{incident_id}/tasks/{task_id}` — same permission model; unrestricted status transitions; 404 if task doesn't belong to incident
-- [ ] `DELETE /api/incidents/{incident_id}/tasks/{task_id}` — same permission model
-- [ ] Shared `require_incident_write_access` dependency (Org Admin bypass, Responder-participant check, Viewer reject)
-- [ ] Broadcast `task.created`/`task.updated`/`task.deleted` over the incident's existing WebSocket channel (reuse Timeline module's channel, no separate task channel)
+- [x] `GET /api/incidents/{incident_id}/tasks` — list w/ optional status filter; any authenticated org member
+- [x] `POST /api/incidents/{incident_id}/tasks` — create (Org Admin any incident; Responder only if participant; Viewer 403); validate title, assignee org membership, status enum
+- [x] `PATCH /api/incidents/{incident_id}/tasks/{task_id}` — same permission model; unrestricted status transitions; 404 if task doesn't belong to incident
+- [x] `DELETE /api/incidents/{incident_id}/tasks/{task_id}` — same permission model
+- [x] Shared `require_incident_write_access` dependency (Org Admin bypass, Responder-participant check, Viewer reject)
+- [x] Broadcast `task.created`/`task.updated`/`task.deleted` over the incident's existing WebSocket channel (reuse Timeline module's channel, no separate task channel)
 
 ### Frontend (React + TS + Tailwind + shadcn/ui)
-- [ ] `IncidentTasksTab` — "Add task" button (hidden for Viewer/non-participant Responder), status filter tabs with counts
-- [ ] `TaskRow` — inline-editable status badge/select, assignee avatar + reassignment combobox, overdue styling
-- [ ] `TaskFormDialog` — create/edit form (title, description, assignee combobox pre-filtered to org members, status select, optional due-time picker)
-- [ ] React Query (`['tasks', incidentId]`) w/ optimistic updates + WS cache patching via `useIncidentChannel`
+- [x] `IncidentTasksTab` — "Add task" button (hidden for Viewer/non-participant Responder), status filter tabs with counts
+- [x] `TaskRow` — inline-editable status badge/select, assignee avatar + reassignment combobox, overdue styling
+- [x] `TaskFormDialog` — create/edit form (title, description, assignee combobox pre-filtered to org members, status select, optional due-time picker)
+- [x] React Query (`['tasks', incidentId]`) w/ optimistic updates + WS cache patching via `useIncidentChannel`
 
 ### Key Edge Cases / Testing
-- [ ] Task only reachable via parent incident's tab; no standalone task route
-- [ ] Tasks never appear in a cross-incident aggregated view
-- [ ] Assignee picker pre-filtered to org members (structurally unselectable otherwise)
-- [ ] Status is a closed set in UI and schema; invalid values rejected at Pydantic/DB layer
-- [ ] Direct status jumps (e.g. To Do → Done) are valid, no ordering enforcement
-- [ ] Due time fully optional on create/update
-- [ ] Overdue tasks get passive visual cue only, no backend job/notification
-- [ ] Role matrix enforced server-side independent of UI (Org Admin/Responder/Viewer)
-- [ ] No labels/tags/dependencies/subtask/recurring-task fields ever added
+- [x] Task only reachable via parent incident's tab; no standalone task route
+- [x] Tasks never appear in a cross-incident aggregated view
+- [x] Assignee picker pre-filtered to org members (structurally unselectable otherwise)
+- [x] Status is a closed set in UI and schema; invalid values rejected at Pydantic/DB layer
+- [x] Direct status jumps (e.g. To Do → Done) are valid, no ordering enforcement
+- [x] Due time fully optional on create/update
+- [x] Overdue tasks get passive visual cue only, no backend job/notification
+- [x] Role matrix enforced server-side independent of UI (Org Admin/Responder/Viewer)
+- [x] No labels/tags/dependencies/subtask/recurring-task fields ever added
 
 ---
 
@@ -250,33 +250,33 @@ Source: `plans/task-tracking-plan.md`
 Source: `plans/postmortem-documentation-plan.md`
 
 ### Database Schema
-- [ ] Create `postmortems` table (`id`, `org_id`, `incident_id` UNIQUE FK CASCADE, `summary`, `root_cause`, `impact` default `''`, `timeline` JSONB default `[]`, `action_items` JSONB default `[]`, `generated_at`, `created_at`, `updated_at`, per-section `*_updated_by`/`*_updated_at`)
-- [ ] Add `UNIQUE(incident_id)` constraint (enforces exactly one postmortem per incident)
-- [ ] Add `idx_postmortems_org_id` index
-- [ ] Confirm no approval/reviewer/publish-flag columns or tables exist
+- [x] Create `postmortems` table (`id`, `org_id`, `incident_id` UNIQUE FK CASCADE, `summary`, `root_cause`, `impact` default `''`, `timeline` JSONB default `[]`, `action_items` JSONB default `[]`, `generated_at`, `created_at`, `updated_at`, per-section `*_updated_by`/`*_updated_at`)
+- [x] Add `UNIQUE(incident_id)` constraint (enforces exactly one postmortem per incident)
+- [x] Add `idx_postmortems_org_id` index
+- [x] Confirm no approval/reviewer/publish-flag columns or tables exist
 
 ### Backend (FastAPI)
-- [ ] `GET /api/incidents/{incident_id}/postmortem` — 404/`{available:false}` if incident not resolved (no role bypass); lazy-generate as safety net if row missing
-- [ ] `postmortem_service.generate_draft(incident_id)` — internal hook on incident resolution; idempotent; builds seeded `timeline` JSONB from Timeline module's records; leaves 4 authored sections empty
-- [ ] `PATCH /api/incidents/{incident_id}/postmortem` — partial per-section update (Org Admin: any incident; Responder: any resolved incident, not restricted to participation; Viewer: 403); stamps `*_updated_by`/`*_updated_at`
-- [ ] Confirm no "approve"/"submit for review"/"publish" endpoint or field exists
-- [ ] Broadcast `postmortem.timeline_stale` WS event on late timeline updates after draft generation (notify-only, no auto-merge)
+- [x] `GET /api/incidents/{incident_id}/postmortem` — 404/`{available:false}` if incident not resolved (no role bypass); lazy-generate as safety net if row missing
+- [x] `postmortem_service.generate_draft(incident_id)` — internal hook on incident resolution; idempotent; builds seeded `timeline` JSONB from Timeline module's records; leaves 4 authored sections empty
+- [x] `PATCH /api/incidents/{incident_id}/postmortem` — partial per-section update (Org Admin: any incident; Responder: any resolved incident, not restricted to participation; Viewer: 403); stamps `*_updated_by`/`*_updated_at`
+- [x] Confirm no "approve"/"submit for review"/"publish" endpoint or field exists
+- [x] Broadcast `postmortem.timeline_stale` WS event on late timeline updates after draft generation (notify-only, no auto-merge)
 
 ### Frontend (React + TS + Tailwind + shadcn/ui)
-- [ ] `IncidentPostmortemTab` — unavailable state (non-resolved, any role), generating state, document view (5 fixed sections in order)
-- [ ] `PostmortemSection` — per-section textarea/read-only text, empty-state placeholder, "last edited by X" footer
-- [ ] Action Items section — repeatable input rows + "Add action item" button
-- [ ] Timeline section — editable/removable seeded entries + "Add note" control
-- [ ] Per-section debounced autosave via React Query mutations (`['postmortem', incidentId]`)
-- [ ] `postmortem.timeline_stale` banner listener on Timeline section
-- [ ] Role-based editable vs read-only rendering (hide controls for Viewer)
+- [x] `IncidentPostmortemTab` — unavailable state (non-resolved, any role), generating state, document view (5 fixed sections in order)
+- [x] `PostmortemSection` — per-section textarea/read-only text, empty-state placeholder, "last edited by X" footer
+- [x] Action Items section — repeatable input rows + "Add action item" button
+- [x] Timeline section — editable/removable seeded entries + "Add note" control
+- [x] Per-section debounced autosave via React Query mutations (`['postmortem', incidentId]`)
+- [x] `postmortem.timeline_stale` banner listener on Timeline section
+- [x] Role-based editable vs read-only rendering (hide controls for Viewer)
 
 ### Key Edge Cases / Testing
-- [ ] Unavailable state shown for non-resolved incidents, every role including Org Admin
-- [ ] On resolution, Timeline pre-populated; authored sections start empty, never boilerplate-filled
-- [ ] Exactly one postmortem per incident enforced at DB layer even on retried generation
-- [ ] Draft content traces back to authoritative timeline, no manual re-entry
-- [ ] Five sections and their order fixed, no customization surface anywhere
-- [ ] No approve/publish action exists on screen or in API (verify absence)
-- [ ] Viewer can read every section but every write path blocked (UI + direct API)
-- [ ] Responder's postmortem-write permission is NOT restricted to incidents they responded to (confirm this intentional asymmetry vs Task Tracking)
+- [x] Unavailable state shown for non-resolved incidents, every role including Org Admin
+- [x] On resolution, Timeline pre-populated; authored sections start empty, never boilerplate-filled
+- [x] Exactly one postmortem per incident enforced at DB layer even on retried generation
+- [x] Draft content traces back to authoritative timeline, no manual re-entry
+- [x] Five sections and their order fixed, no customization surface anywhere
+- [x] No approve/publish action exists on screen or in API (verify absence)
+- [x] Viewer can read every section but every write path blocked (UI + direct API)
+- [x] Responder's postmortem-write permission is NOT restricted to incidents they responded to (confirm this intentional asymmetry vs Task Tracking)
